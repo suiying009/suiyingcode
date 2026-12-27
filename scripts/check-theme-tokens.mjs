@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TOKENS_FILE = 'app/src/main/java/com/aicode/feature/plugin/presentation/PluginThemeTokens.kt';
+const TOKENS_FILE = 'app/src/main/java/com/suiyingcode/feature/plugin/presentation/PluginThemeTokens.kt';
 const UI_CSS_FILE = 'plugins/page-sdk/src/aicode-ui/ui.css';
 
 const tokens = readFileSync(join(root, TOKENS_FILE), 'utf8');

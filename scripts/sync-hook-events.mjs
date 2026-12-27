@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SPEC_KT = 'app/src/main/java/com/aicode/feature/plugin/domain/HookEventSpec.kt';
+const SPEC_KT = 'app/src/main/java/com/suiyingcode/feature/plugin/domain/HookEventSpec.kt';
 const SCHEMA = 'plugins/schema/plugin.schema.json';
 const HOOKS_MD = 'docs-site/docs/advanced/plugin/hooks.md';
 const HOST_DTS = 'plugins/sdk/types/host.d.ts';

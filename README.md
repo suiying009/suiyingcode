@@ -138,7 +138,7 @@ AiCode 是一款运行在 Android 上的通用 AI 编程助手。它内置开箱
 
 Beta 包含尚未正式发布的功能，可能存在不稳定之处，不建议作为日常主力版本。遇到问题欢迎到 [Issues](https://gitea.com/suiying1120/suiyingcode/issues) 反馈，并附上版本号与构建哈希。
 
-- **与正式版共存**：包名为 `com.aicode.beta`，不覆盖正式版，但应用数据互不相通（配置、记录和容器需重新准备）。
+- **与正式版共存**：包名为 `com.suiyingcode.beta`，不覆盖正式版，但应用数据互不相通（配置、记录和容器需重新准备）。
 - **仅提供 `universal` 包**：版本号形如 `x.y.z-dev.N+g<哈希>`，文件名带 7 位短哈希。
 - **通过 Actions 分发**：保留 90 天，下载需登录 GitHub；App 内更新不会推送 Beta，需手动覆盖安装。
 

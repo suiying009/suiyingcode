@@ -16,7 +16,7 @@ import re
 import sys
 import zipfile
 
-HEADER = """package com.aicode.core.ui
+HEADER = """package com.suiyingcode.core.ui
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import compose.icons.FeatherIcons
@@ -73,7 +73,7 @@ def find_aar() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--aar", help="feather-release.aar 路径")
-    parser.add_argument("--out", default="app/src/main/java/com/aicode/core/ui/FeatherIcons.kt")
+    parser.add_argument("--out", default="app/src/main/java/com/suiyingcode/core/ui/FeatherIcons.kt")
     args = parser.parse_args()
 
     aar = args.aar or find_aar()

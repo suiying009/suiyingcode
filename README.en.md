@@ -138,7 +138,7 @@ To try it, download the RC from the Releases page, or switch Settings → About 
 
 Beta builds contain features that have not been officially released yet and may be unstable; they are not recommended as your daily driver. If something breaks, please open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) with the version number and build hash.
 
-- **Installs side by side with the stable app**: the package name is `com.aicode.beta`, so it never replaces the stable app, but the two keep separate data (providers, history and containers must be set up again).
+- **Installs side by side with the stable app**: the package name is `com.suiyingcode.beta`, so it never replaces the stable app, but the two keep separate data (providers, history and containers must be set up again).
 - **`universal` only**: the version looks like `x.y.z-dev.N+g<hash>` and the file name carries a 7-character short hash.
 - **Distributed via Actions**: artifacts are kept for 90 days and downloading them requires signing in to GitHub; in-app updates never deliver Beta builds, so install newer ones manually.
 
