@@ -31,7 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.aicode.core.theme.GlassThickness
+import com.aicode.core.theme.LiquidGlassSurface
 import com.aicode.core.theme.semanticColors
+import com.aicode.core.theme.liquidGlass
 
 /**
  * iOS 风分段控件：中性灰轨道 + 白色（深色下为抬起灰）滑块，选中时滑块弹性滑到对应一段。
@@ -59,8 +62,12 @@ fun SegmentedTabs(
         modifier = modifier
             .fillMaxWidth()
             .height(42.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(trackColor)
+            .liquidGlass(
+                shape = RoundedCornerShape(12.dp),
+                thickness = GlassThickness.ULTRA_THIN,
+                tint = trackColor,
+                gloss = false
+            )
             .padding(3.dp)
             .alpha(if (enabled) 1f else 0.55f)
     ) {
@@ -71,16 +78,16 @@ fun SegmentedTabs(
             animationSpec = spring(dampingRatio = 1f, stiffness = Spring.StiffnessMediumLow),
             label = "segmented-thumb"
         )
-        Surface(
+        LiquidGlassSurface(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .width(thumbWidth)
                 .fillMaxHeight(),
             shape = RoundedCornerShape(9.dp),
-            color = thumbColor,
-            shadowElevation = 2.dp,
-            content = {}
-        )
+            thickness = GlassThickness.THIN,
+            tint = thumbColor,
+            shadowElevation = 2.dp
+        ) {}
         Row(modifier = Modifier.fillMaxSize()) {
             labels.forEachIndexed { index, label ->
                 val isSelected = selected == index

@@ -3,6 +3,8 @@ package com.aicode
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.ui.graphics.Color
+import com.aicode.core.theme.liquidGlass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,9 +33,16 @@ internal fun ProjectToolsDrawerSheet(
 ) {
     ModalDrawerSheet(
         drawerShape = RectangleShape,
-        drawerContainerColor = settingsPageBackground(),
+        // 液体玻璃抽屉：透明底 + 根层 Haze 捕获，打开时实时模糊背后的页面内容
+        drawerContainerColor = Color.Transparent,
         drawerTonalElevation = 0.dp,
-        modifier = Modifier.width(drawerWidth())
+        modifier = Modifier
+            .width(drawerWidth())
+            .liquidGlass(
+                shape = RectangleShape,
+                thickness = com.aicode.core.theme.GlassThickness.REGULAR,
+                haze = true
+            )
     ) {
         val tools by projectToolsViewModel.projectTools.collectAsStateWithLifecycle()
         val activeTools by projectToolsViewModel.activePluginTools.collectAsStateWithLifecycle()

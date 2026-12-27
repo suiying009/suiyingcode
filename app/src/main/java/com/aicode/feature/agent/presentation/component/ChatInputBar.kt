@@ -31,6 +31,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.aicode.R
+import com.aicode.core.theme.GlassThickness
+import com.aicode.core.theme.LiquidGlassSurface
 import com.aicode.core.theme.Radius
 import com.aicode.core.theme.Spacing
 import com.aicode.core.ui.rememberImeBottomInset
@@ -214,7 +216,7 @@ internal fun ChatInputBar(
                         Brush.verticalGradient(
                             listOf(
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0f),
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.98f)
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
                             ),
                             startY = 0f,
                             endY = maskGradientEndY
@@ -241,32 +243,34 @@ internal fun ChatInputBar(
                     dashboardBodyMaxHeight = dashboardBodyMaxHeight
                 )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(Radius.lg))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.98f))
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(Radius.lg)
-                        )
-                        .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
+                // 悬浮输入舱：液体玻璃材质把下方消息内容柔和折射进来，边缘以高光描边表达厚度
+                LiquidGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Radius.lg),
+                    thickness = GlassThickness.REGULAR,
+                    haze = true,
+                    shadowElevation = 6.dp
                 ) {
-                    ChatInputFieldArea(
-                        state = state,
-                        actions = actions,
-                        inputFieldValue = inputFieldValue,
-                        onInputFieldValueChange = onInputFieldValueChange,
-                        onExpandInput = { showFullScreenInput = true }
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.sm, vertical = Spacing.xs)
+                    ) {
+                        ChatInputFieldArea(
+                            state = state,
+                            actions = actions,
+                            inputFieldValue = inputFieldValue,
+                            onInputFieldValueChange = onInputFieldValueChange,
+                            onExpandInput = { showFullScreenInput = true }
+                        )
 
-                    ChatInputToolbar(
-                        state = state,
-                        actions = actions,
-                        onOpenAttachments = { showAttachmentSheet = true },
-                        extras = toolbarExtras
-                    )
+                        ChatInputToolbar(
+                            state = state,
+                            actions = actions,
+                            onOpenAttachments = { showAttachmentSheet = true },
+                            extras = toolbarExtras
+                        )
+                    }
                 }
             }
         }

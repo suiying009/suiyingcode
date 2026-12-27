@@ -25,10 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicode.core.plugin.PluginEntryContext
 import com.aicode.core.plugin.PluginUiEntry
 import com.aicode.core.theme.Spacing
+import com.aicode.core.ui.WallpaperBackdrop
 import com.aicode.core.ui.ImageViewerHost
 import com.aicode.core.ui.LocalImageViewer
 import com.aicode.core.ui.LocalMarkdownImageTransformer
@@ -41,7 +44,9 @@ import com.aicode.feature.agent.presentation.AIAgentViewModel
 import com.aicode.feature.agent.presentation.component.chatitem.ChatItemHost
 import com.aicode.feature.execution.domain.ConnectionState
 import com.aicode.feature.onboarding.domain.OnboardingStep
+import com.aicode.feature.settings.data.repository.ChatWallpaperSettings
 import com.aicode.feature.settings.presentation.SettingsViewModel
+import com.aicode.feature.settings.presentation.component.ChatWallpaperSheet
 import com.aicode.feature.workspace.presentation.WorkspaceViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -228,6 +233,11 @@ fun AIChatPanel(
     val dashboardCollapseActive = (dashboardExpanded && state.provider.dashboardBarVisible) ||
         (todoExpanded && state.session.todoItems.isNotEmpty())
 
+    // 聊天页自定义壁纸：由设置 ViewModel 提供并可于顶栏溢出菜单直接调整。
+    val chatWallpaper = settingsViewModel?.chatWallpaper?.collectAsStateWithLifecycle()?.value
+        ?: ChatWallpaperSettings.Default
+    var showChatWallpaperSheet by rememberSaveable { mutableStateOf(false) }
+
     CompositionLocalProvider(
         LocalMarkdownImageTransformer provides markdownImageTransformer,
         LocalImageViewer provides imageViewerState,
@@ -238,43 +248,55 @@ fun AIChatPanel(
             onStop = { id -> viewModel.stopAgentSession(id) }
         )
     ) {
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            topBar = {
-                ChatHeader(
-                    sessionTitle = state.session.title,
-                    modelName = state.provider.activeProvider?.effectiveModel,
-                    inputTokens = state.session.inputTokens,
-                    outputTokens = state.session.outputTokens,
-                    onOpenDrawer = {
-                        keyboardController?.hide()
-                        onOpenDrawer()
-                    },
-                    onNewChat = { viewModel.newSession() },
-                    onNavigateToTerminal = onNavigateToTerminal,
-                    onNavigateToGit = onNavigateToGit,
-                    onEnterTouchLock = onEnterTouchLock,
-                    currentMode = state.session.mode,
-                    onToggleMode = { viewModel.setSessionMode(it) },
-                    connectionState = state.connection.connectionState?.takeIf {
-                        state.connection.isRemote && state.connection.isBuiltinRemoteSsh
-                    },
-                    onReconnect = settingsViewModel?.let { vm -> { vm.reconnectSsh() } },
-                    showMenuButton = showMenuButton,
-                    terminalActive = terminalActive,
-                    gitActive = gitActive,
-                    pluginEntries = pluginEntries,
-                    pluginLanguageTag = pluginLanguageTag,
-                    onPluginEntry = dispatchPluginEntry
+        Box(modifier = modifier.fillMaxSize()) {
+            // 壁纸层位于聊天内容与顶栏之下：磨砂顶栏、悬浮输入舱的 Haze 会直接折射这层图像。
+            if (chatWallpaper.imagePath != null) {
+                WallpaperBackdrop(
+                    imagePath = chatWallpaper.imagePath,
+                    dim = chatWallpaper.dim,
+                    blur = chatWallpaper.blur,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
-        ) { padding ->
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
+            Scaffold(
+                containerColor = if (chatWallpaper.imagePath != null) Color.Transparent
+                else MaterialTheme.colorScheme.background,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                topBar = {
+                    ChatHeader(
+                        sessionTitle = state.session.title,
+                        modelName = state.provider.activeProvider?.effectiveModel,
+                        inputTokens = state.session.inputTokens,
+                        outputTokens = state.session.outputTokens,
+                        onOpenDrawer = {
+                            keyboardController?.hide()
+                            onOpenDrawer()
+                        },
+                        onNewChat = { viewModel.newSession() },
+                        onNavigateToTerminal = onNavigateToTerminal,
+                        onNavigateToGit = onNavigateToGit,
+                        onEnterTouchLock = onEnterTouchLock,
+                        currentMode = state.session.mode,
+                        onToggleMode = { viewModel.setSessionMode(it) },
+                        connectionState = state.connection.connectionState?.takeIf {
+                            state.connection.isRemote && state.connection.isBuiltinRemoteSsh
+                        },
+                        onReconnect = settingsViewModel?.let { vm -> { vm.reconnectSsh() } },
+                        showMenuButton = showMenuButton,
+                        terminalActive = terminalActive,
+                        gitActive = gitActive,
+                        pluginEntries = pluginEntries,
+                        pluginLanguageTag = pluginLanguageTag,
+                        onPluginEntry = dispatchPluginEntry,
+                        onOpenChatWallpaper = settingsViewModel?.let { { showChatWallpaperSheet = true } }
+                    )
+                }
+            ) { padding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                ) {
                 // 大屏正文列限宽居中：铺满整个平板宽度会让一行文字过长、气泡横跨全屏，读起来很累。
                 // 窄窗下 readableContentMaxWidth() 返回 Dp.Unspecified，widthIn 不产生任何约束。
                 Box(
@@ -402,6 +424,18 @@ fun AIChatPanel(
                         messages = state.session.messages.messages
                     )
                 }
+            }
+            } // Scaffold 内容结束
+
+            if (showChatWallpaperSheet && settingsViewModel != null) {
+                ChatWallpaperSheet(
+                    settings = chatWallpaper,
+                    onPickImage = { settingsViewModel.setChatWallpaper(it) },
+                    onDimChange = { settingsViewModel.setChatWallpaperDim(it) },
+                    onBlurChange = { settingsViewModel.setChatWallpaperBlur(it) },
+                    onRemove = { settingsViewModel.clearChatWallpaper() },
+                    onDismiss = { showChatWallpaperSheet = false }
+                )
             }
 
             // Dialog 是独立 window、不占父布局尺寸，挂在 Scaffold 之后即可覆盖整屏 ——

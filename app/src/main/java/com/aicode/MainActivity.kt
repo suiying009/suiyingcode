@@ -14,8 +14,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -48,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.aicode.core.theme.AIEditorTheme
 import com.aicode.core.theme.AppThemePreset
+import com.aicode.core.theme.LiquidGlassAmbientBackground
+import com.aicode.core.theme.LiquidGlassRoot
 import com.aicode.core.theme.ThemeIconSet
 import com.aicode.core.theme.ThemePackSlot
 import com.aicode.core.ui.TouchLockOverlay
@@ -293,10 +295,18 @@ class MainActivity : ComponentActivity() {
                 packedColors = appearance.settings.selection.packs[ThemePackSlot.APP]?.spec?.app,
                 icons = appearance.icons
             ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                LiquidGlassRoot(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
                 ) {
+                    // 柔和环境光晕给液体玻璃提供可折射的光色底层；
+                    // 用户启用自定义背景图时自动减弱，避免与图片打架。
+                    LiquidGlassAmbientBackground(
+                        intensity = if (appearance.settings.backgroundPath != null &&
+                            appearance.settings.backgroundAlpha > 0f
+                        ) 0.35f else 1f
+                    )
                     // 全局自定义背景图：叠加在所有页面内容之上（水印效果），透明度可调。
                     // 不拦截触摸事件；弹窗（Dialog 独立窗口）不受层级影响。
                     Box(modifier = Modifier.fillMaxSize()) {

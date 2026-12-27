@@ -132,6 +132,7 @@ fun SettingsScreen(
     val dynamicColorEnabled by viewModel.dynamicColorEnabled.collectAsStateWithLifecycle()
     val backgroundImagePath by viewModel.backgroundImagePath.collectAsStateWithLifecycle()
     val backgroundAlpha by viewModel.backgroundAlpha.collectAsStateWithLifecycle()
+    val chatWallpaper by viewModel.chatWallpaper.collectAsStateWithLifecycle()
     val languageTag by viewModel.languageTag.collectAsStateWithLifecycle()
     val visionProviderId by viewModel.visionProviderId.collectAsStateWithLifecycle()
     val visionModel by viewModel.visionModel.collectAsStateWithLifecycle()
@@ -389,8 +390,10 @@ fun SettingsScreen(
             currentLanguageDisplayName = currentLanguageDisplayName,
             backgroundImagePath = backgroundImagePath,
             backgroundAlpha = backgroundAlpha,
+            chatWallpaper = chatWallpaper,
             onOpenTerminalSettingsSheet = { if (!ui.appearanceBusy) ui.showTerminalSettingsSheet = true },
             onOpenBackgroundSheet = { if (!ui.appearanceBusy) ui.showBackgroundSheet = true },
+            onOpenChatWallpaperSheet = { if (!ui.appearanceBusy) ui.showChatWallpaperSheet = true },
             onOpenLanguageSheet = { if (!ui.appearanceBusy) ui.showLanguageSheet = true },
             onOpenManual = {
                 if (!ui.appearanceBusy) context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(USER_GUIDE_DOCS_URL)))
@@ -628,6 +631,7 @@ fun SettingsScreen(
             terminalSettings = terminalSettings,
             backgroundImagePath = backgroundImagePath,
             backgroundAlpha = backgroundAlpha,
+            chatWallpaper = chatWallpaper,
             languageTag = languageTag,
             imageSourceOptions = imageSourceOptions,
             selectedImageSource = selectedImageSource,

@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/icon.webp" width="112" alt="AiCode" />
-  <h1>AiCode</h1>
+  <img src="docs/icon.webp" width="112" alt="suiyingcode" />
+  <h1>suiyingcode</h1>
   <p>
     <strong>Android 上的通用 AI Coding Agent</strong>
     <br />
@@ -10,20 +10,16 @@
     <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
   </p>
   <p>
-    <a href="https://github.com/jieapi/aicode/releases/latest">下载最新版</a> ·
+    <a href="https://gitea.com/suiying1120/suiyingcode/releases">下载最新版</a> ·
     <a href="https://aicode.murk.top">使用文档</a> ·
     <a href="#快速开始">快速开始</a> ·
     <a href="#常见问题">常见问题</a> ·
-    <a href="https://github.com/jieapi/aicode/issues">问题反馈</a>
+    <a href="https://gitea.com/suiying1120/suiyingcode/issues">问题反馈</a>
   </p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License GPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Android Platform" />
-    <a href="https://github.com/jieapi/aicode/releases"><img src="https://img.shields.io/github/v/release/jieapi/aicode?display_name=tag&include_prereleases" alt="Latest Release" /></a>
     <a href="https://ifdian.net/a/jieapi"><img src="https://img.shields.io/badge/Sponsor-%E7%88%B1%E5%8F%91%E7%94%B5-946ce6.svg" alt="爱发电赞助" /></a>
-  </p>
-  <p>
-    <a href="https://trendshift.io/repositories/193355?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-193355" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/193355" alt="jieapi/AiCode | Trendshift" width="220" height="48" /></a>
   </p>
 </div>
 
@@ -73,7 +69,7 @@ AiCode 是一款运行在 Android 上的通用 AI 编程助手。它内置开箱
 
 > 系统要求：Android 8.0+（API 26），支持 `arm64-v8a` / `x86_64`。
 
-1. **下载安装**：前往 [最新正式版](https://github.com/jieapi/aicode/releases/latest) 或 [国内镜像下载](https://aicode.murk.top/download) 安装 APK（不确定设备架构请选 `universal`）。
+1. **下载安装**：前往 [最新正式版](https://gitea.com/suiying1120/suiyingcode/releases) 或 [国内镜像下载](https://aicode.murk.top/download) 安装 APK（不确定设备架构请选 `universal`）。
 2. **配置模型**：打开「设置 → AI 供应商」，添加预设或自定义供应商并填入 API Key。
 3. **初始化环境**：回到主页，点击右上角「⋮」→「终端」，首次进入会自动初始化本地容器；也可在「容器与镜像」中切换为远程 SSH 后端。
 
@@ -120,7 +116,7 @@ AiCode 是一款运行在 Android 上的通用 AI 编程助手。它内置开箱
 | **模拟器 / Chromebook** | `aicode-x86_64-<版本>.apk` | `x86solo`，适用于 x86_64 设备 |
 | **通用包（拿不准选它）** | `aicode-universal-<版本>.apk` | 同时包含两种架构与两套容器镜像 |
 
-- **GitHub Releases**：[下载最新正式版](https://github.com/jieapi/aicode/releases/latest) · [查看历史版本](https://github.com/jieapi/aicode/releases)
+- **GitHub Releases**：[下载最新正式版](https://gitea.com/suiying1120/suiyingcode/releases) · [查看历史版本](https://github.com/jieapi/aicode/releases)
 - **国内镜像直链**：GitHub 较慢时可通过 [镜像链接](https://aicode.murk.top/download) 直接下载最新正式版 `universal` 包；App 内检查更新会自动先走镜像、失败再回退 GitHub
 - **App 内更新**：在「设置 → 关于」点击版本行检查更新，自动匹配设备架构
 
@@ -140,7 +136,7 @@ AiCode 是一款运行在 Android 上的通用 AI 编程助手。它内置开箱
 <summary><b>Beta 开发版（每条 main 提交自动构建，仅供测试）</b></summary>
 <br />
 
-Beta 包含尚未正式发布的功能，可能存在不稳定之处，不建议作为日常主力版本。遇到问题欢迎到 [Issues](https://github.com/jieapi/aicode/issues) 反馈，并附上版本号与构建哈希。
+Beta 包含尚未正式发布的功能，可能存在不稳定之处，不建议作为日常主力版本。遇到问题欢迎到 [Issues](https://gitea.com/suiying1120/suiyingcode/issues) 反馈，并附上版本号与构建哈希。
 
 - **与正式版共存**：包名为 `com.aicode.beta`，不覆盖正式版，但应用数据互不相通（配置、记录和容器需重新准备）。
 - **仅提供 `universal` 包**：版本号形如 `x.y.z-dev.N+g<哈希>`，文件名带 7 位短哈希。
@@ -182,11 +178,11 @@ Beta 包含尚未正式发布的功能，可能存在不稳定之处，不建议
 
 ## 支持与反馈
 
-> 最近有点忙，回复可能不够及时。有问题请提交 [Issue](https://github.com/jieapi/aicode/issues)，过段时间我会统一处理，感谢理解与支持。
+> 最近有点忙，回复可能不够及时。有问题请提交 [Issue](https://gitea.com/suiying1120/suiyingcode/issues)，过段时间我会统一处理，感谢理解与支持。
 
 - **支持项目**：如果 AiCode 对你有帮助，欢迎点一个 [Star](https://github.com/jieapi/aicode)，也可以通过 **[爱发电](https://ifdian.net/a/jieapi)** 赞助持续维护与开发。
 - **QQ 交流群**：加入 [AiCode QQ 交流群](https://qm.qq.com/q/ByvqODJdIs)（群号：`1107110698`）。
-- **Bug 反馈 / 建议**：前往 [Issues](https://github.com/jieapi/aicode/issues)，反馈问题时建议附上复现步骤、设备型号与系统版本。
+- **Bug 反馈 / 建议**：前往 [Issues](https://gitea.com/suiying1120/suiyingcode/issues)，反馈问题时建议附上复现步骤、设备型号与系统版本。
 - **贡献代码**：欢迎提交 [Pull Request](https://github.com/jieapi/aicode/pulls)。
 
 ## 项目动态

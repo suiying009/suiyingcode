@@ -12,9 +12,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aicode.core.theme.GlassThickness
 import com.aicode.core.theme.Radius
+import com.aicode.core.theme.liquidGlass
 
-/** 紧凑 pill 标签：胶囊背景 + 小字，用于状态/类型/摘要。 */
+/** 紧凑 pill 标签：胶囊背景 + 小字，用于状态/类型/摘要（玻璃高光描边版）。 */
 @Composable
 internal fun McpPill(
     text: String,
@@ -24,7 +26,12 @@ internal fun McpPill(
 ) {
     Box(
         modifier = modifier
-            .background(backgroundColor, RoundedCornerShape(Radius.pill))
+            .liquidGlass(
+                shape = RoundedCornerShape(Radius.pill),
+                thickness = GlassThickness.THIN,
+                tint = backgroundColor,
+                gloss = false
+            )
             .padding(horizontal = 8.dp, vertical = 2.dp)
     ) {
         Text(

@@ -101,6 +101,19 @@ class UpdateAssetSelectorTest {
     }
 
     @Test
+    fun selectUpdateAsset_prefersSuiyingcodeAssets() {
+        val assets = listOf(
+            asset("aicode-arm64-v1.8.0.apk"),
+            asset("suiyingcode-universal-v1.8.0.apk")
+        )
+        // 新品牌前缀的资产整体优先于旧的 aicode- 前缀
+        assertEquals(
+            "suiyingcode-universal-v1.8.0.apk",
+            selectUpdateAsset(assets, "v1.8.0", "arm64")?.name
+        )
+    }
+
+    @Test
     fun selectUpdateAsset_nullWhenNoApk() {
         assertNull(
             selectUpdateAsset(

@@ -6,6 +6,8 @@ import com.aicode.feature.plugin.domain.PluginManager
 import com.aicode.feature.plugin.domain.PluginTheme
 import com.aicode.feature.settings.data.repository.AppearanceConfiguration
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
+import com.aicode.feature.settings.data.repository.ChatWallpaperRepository
+import com.aicode.feature.settings.data.repository.ChatWallpaperSettings
 import com.aicode.feature.settings.data.repository.ThemePackRepository
 import com.aicode.feature.settings.data.repository.ThemeSettingsRepository
 import com.aicode.feature.settings.domain.model.AppThemeMode
@@ -33,11 +35,15 @@ class AppearanceSettingsStateHolder @Inject constructor(
     private val themePacks: ThemePackRepository,
     private val pluginManager: PluginManager,
     private val backgroundSettingsRepository: BackgroundSettingsRepository,
+    private val chatWallpaperRepository: ChatWallpaperRepository,
     private val terminalSettingsRepository: TerminalSettingsRepository
 ) : SectionStateHolder() {
     private companion object {
         /** 背景透明度停止拖动后的落盘延迟。 */
         const val BACKGROUND_ALPHA_WRITE_DEBOUNCE_MS = 80L
+
+        /** 聊天壁纸滑块停止拖动后的落盘延迟。 */
+        const val CHAT_WALLPAPER_WRITE_DEBOUNCE_MS = 80L
     }
 
     /** 终端个性化配置。 */
@@ -90,6 +96,14 @@ class AppearanceSettingsStateHolder @Inject constructor(
     /** 透明度落盘的节流 job，见 [setBackgroundAlpha]。 */
     private var backgroundAlphaWriteJob: Job? = null
 
+    /** 聊天页自定义壁纸设置（路径 / 遮罩浓度 / 模糊度）。 */
+    private val _chatWallpaper = MutableStateFlow(ChatWallpaperSettings.Default)
+    val chatWallpaper: StateFlow<ChatWallpaperSettings> = _chatWallpaper.asStateFlow()
+
+    /** 聊天壁纸滑块落盘的节流 job，见 [setChatWallpaperDim] / [setChatWallpaperBlur]。 */
+    private var chatWallpaperDimWriteJob: Job? = null
+    private var chatWallpaperBlurWriteJob: Job? = null
+
     override fun onAttached() {
         terminalSettings = terminalSettingsRepository.settingsFlow
             .stateIn(viewModelScope, SharingStarted.Eagerly, TerminalSettings())
@@ -126,6 +140,12 @@ class AppearanceSettingsStateHolder @Inject constructor(
         viewModelScope.launch {
             backgroundSettingsRepository.alphaFlow.collectLatest {
                 _backgroundAlpha.value = it
+            }
+        }
+
+        viewModelScope.launch {
+            chatWallpaperRepository.settingsFlow.collectLatest {
+                _chatWallpaper.value = it
             }
         }
     }
@@ -217,6 +237,40 @@ class AppearanceSettingsStateHolder @Inject constructor(
         backgroundAlphaWriteJob = viewModelScope.launch {
             delay(BACKGROUND_ALPHA_WRITE_DEBOUNCE_MS)
             backgroundSettingsRepository.setBackgroundAlpha(alpha)
+        }
+    }
+
+    /** 选择聊天壁纸：压缩拷贝到私有目录后替换旧图。 */
+    fun setChatWallpaper(uri: Uri) {
+        viewModelScope.launch {
+            chatWallpaperRepository.setWallpaper(uri)
+        }
+    }
+
+    /** 移除聊天壁纸。 */
+    fun clearChatWallpaper() {
+        chatWallpaperDimWriteJob?.cancel()
+        chatWallpaperBlurWriteJob?.cancel()
+        viewModelScope.launch {
+            chatWallpaperRepository.clearWallpaper()
+        }
+    }
+
+    /** 调节聊天壁纸遮罩浓度（0~0.8），停手约 80ms 后落盘。 */
+    fun setChatWallpaperDim(dim: Float) {
+        chatWallpaperDimWriteJob?.cancel()
+        chatWallpaperDimWriteJob = viewModelScope.launch {
+            delay(CHAT_WALLPAPER_WRITE_DEBOUNCE_MS)
+            chatWallpaperRepository.setDim(dim)
+        }
+    }
+
+    /** 调节聊天壁纸模糊度（0~30dp），停手约 80ms 后落盘。 */
+    fun setChatWallpaperBlur(blur: Float) {
+        chatWallpaperBlurWriteJob?.cancel()
+        chatWallpaperBlurWriteJob = viewModelScope.launch {
+            delay(CHAT_WALLPAPER_WRITE_DEBOUNCE_MS)
+            chatWallpaperRepository.setBlur(blur)
         }
     }
 }

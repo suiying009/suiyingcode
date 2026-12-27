@@ -301,6 +301,8 @@ dependencies {
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2026.01.01")
     implementation(composeBom)
+    // 液体玻璃：Haze 捕获底层内容做实时模糊与染色（Android 12+ 真模糊，低版本自动降级为半透明罩层）
+    implementation("dev.chrisbanes.haze:haze:1.7.0")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")

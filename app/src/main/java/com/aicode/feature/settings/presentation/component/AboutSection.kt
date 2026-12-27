@@ -60,7 +60,7 @@ import com.aicode.core.ui.openUrl
 
 /**
  * 关于页：顶部应用信息、版本号（点击手动检查更新）、自动检查更新开关、更新通道、
- * GitHub 仓库、开源许可证、用户协议与隐私政策。检查更新逻辑与弹窗由全局 [SettingsViewModel]
+ * Gitea 仓库、开源许可证、用户协议与隐私政策。检查更新逻辑与弹窗由全局 [SettingsViewModel]
  * 承载，本页只负责触发与展示设置项。
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -353,6 +353,6 @@ private fun loadAppIconBitmap(context: Context): ImageBitmap? {
     }.getOrNull()
 }
 
-private const val GITHUB_REPO_URL = "https://github.com/jieapi/aicode"
-private const val LICENSE_URL = "https://github.com/jieapi/aicode/blob/main/LICENSE"
+private const val GITHUB_REPO_URL = "https://gitea.com/suiying1120/suiyingcode"
+private const val LICENSE_URL = "https://gitea.com/suiying1120/suiyingcode/src/branch/main/LICENSE"
 private const val ICON_PX_DP = 48

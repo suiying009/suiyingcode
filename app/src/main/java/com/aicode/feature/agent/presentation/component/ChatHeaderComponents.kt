@@ -42,13 +42,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aicode.R
+import com.aicode.core.theme.GlassThickness
 import com.aicode.core.theme.Radius
+import com.aicode.core.theme.liquidGlass
 import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
@@ -63,7 +67,9 @@ import com.aicode.core.ui.pluginPageIcon
 import com.aicode.feature.settings.presentation.component.ModelLogoIcon
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Check
+import compose.icons.feathericons.Code
 import compose.icons.feathericons.GitBranch
+import compose.icons.feathericons.Image
 import compose.icons.feathericons.Lock
 import compose.icons.feathericons.Menu
 import compose.icons.feathericons.MoreVertical
@@ -90,14 +96,23 @@ internal fun ChatHeader(
     gitActive: Boolean = false,
     pluginEntries: List<PluginUiEntry> = emptyList(),
     pluginLanguageTag: String = "zh-CN",
-    onPluginEntry: (PluginUiEntry) -> Unit = {}
+    onPluginEntry: (PluginUiEntry) -> Unit = {},
+    onOpenChatWallpaper: (() -> Unit)? = null
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.background
+        color = Color.Transparent
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // 顶部导航条：磨砂玻璃通栏，滚动消息从下方穿过时被实时模糊
+                .liquidGlass(
+                    shape = RectangleShape,
+                    thickness = GlassThickness.THIN,
+                    haze = true,
+                    rim = false,
+                    gloss = false
+                )
                 .statusBarsPadding()
         ) {
             Row(
@@ -166,7 +181,8 @@ internal fun ChatHeader(
                     onEnterTouchLock = onEnterTouchLock,
                     pluginEntries = pluginEntries,
                     pluginLanguageTag = pluginLanguageTag,
-                    onPluginEntry = onPluginEntry
+                    onPluginEntry = onPluginEntry,
+                    onOpenChatWallpaper = onOpenChatWallpaper
                 )
             }
             // 远程模式：左边 SSH 连接状态，右边 token 累计统计
@@ -199,7 +215,8 @@ private fun WorkbenchMenuButton(
     onEnterTouchLock: () -> Unit,
     pluginEntries: List<PluginUiEntry>,
     pluginLanguageTag: String,
-    onPluginEntry: (PluginUiEntry) -> Unit
+    onPluginEntry: (PluginUiEntry) -> Unit,
+    onOpenChatWallpaper: (() -> Unit)?
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -224,6 +241,19 @@ private fun WorkbenchMenuButton(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (onOpenChatWallpaper != null) {
+                WorkbenchMenuItem(
+                    iconKey = "chat.wallpaper",
+                    icon = FeatherIcons.Image,
+                    label = stringResource(R.string.chat_wallpaper_title),
+                    active = false,
+                    onClick = {
+                        expanded = false
+                        onOpenChatWallpaper()
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.xs))
+            }
             WorkbenchMenuItem(
                 iconKey = "navigation.terminal",
                 icon = FeatherIcons.Terminal,
@@ -432,6 +462,26 @@ internal fun WelcomeState(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             modifier = Modifier.offset(y = animatedOffset)
         ) {
+            // 液滴徽标：圆润玻璃球 + 内部主色微光，作为空状态视觉锚点
+            Box(
+                modifier = Modifier
+                    .padding(bottom = Spacing.md)
+                    .size(64.dp)
+                    .liquidGlass(
+                        shape = CircleShape,
+                        thickness = GlassThickness.REGULAR,
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        shadowElevation = 8.dp
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = FeatherIcons.Code,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
             Text(
                 text = stringResource(R.string.chat_placeholder),
                 style = MaterialTheme.typography.headlineSmall,
@@ -447,9 +497,9 @@ internal fun WelcomeState(
                 Spacer(Modifier.height(Spacing.lg))
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     pluginEntries.take(3).forEach { entry ->
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                            shape = RoundedCornerShape(Radius.sm),
+                        com.aicode.core.theme.LiquidGlassSurface(
+                            shape = RoundedCornerShape(Radius.mdLarge),
+                            thickness = GlassThickness.THIN,
                             modifier = Modifier.widthIn(max = 360.dp)
                         ) {
                             Row(

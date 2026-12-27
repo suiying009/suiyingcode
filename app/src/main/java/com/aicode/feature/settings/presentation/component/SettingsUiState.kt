@@ -74,6 +74,7 @@ internal class SettingsUiState(
     var showContainerAnnouncement by mutableStateOf(false)
     var showImageSourceSheet by mutableStateOf(false)
     var showBackgroundSheet by mutableStateOf(false)
+    var showChatWallpaperSheet by mutableStateOf(false)
     var showLanguageSheet by mutableStateOf(false)
     var showResetTokenStats by mutableStateOf(false)
     var showLogLevelSheet by mutableStateOf(false)

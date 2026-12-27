@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="docs/icon.webp" width="112" alt="AiCode" />
-  <h1>AiCode</h1>
+  <img src="docs/icon.webp" width="112" alt="suiyingcode" />
+  <h1>suiyingcode</h1>
   <p>
     <strong>Universal AI Coding Agent for Android</strong>
     <br />
@@ -10,20 +10,16 @@
     <a href="README.md">简体中文</a> · <a href="README.en.md">English</a>
   </p>
   <p>
-    <a href="https://github.com/jieapi/aicode/releases/latest">Download</a> ·
+    <a href="https://gitea.com/suiying1120/suiyingcode/releases">Download</a> ·
     <a href="https://aicode.murk.top">Docs</a> ·
     <a href="#quick-start">Quick Start</a> ·
     <a href="#faq">FAQ</a> ·
-    <a href="https://github.com/jieapi/aicode/issues">Feedback</a>
+    <a href="https://gitea.com/suiying1120/suiyingcode/issues">Feedback</a>
   </p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License GPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Android Platform" />
-    <a href="https://github.com/jieapi/aicode/releases"><img src="https://img.shields.io/github/v/release/jieapi/aicode?display_name=tag&include_prereleases" alt="Latest Release" /></a>
     <a href="https://ifdian.net/a/jieapi"><img src="https://img.shields.io/badge/Sponsor-Afdian-946ce6.svg" alt="Sponsor on Afdian" /></a>
-  </p>
-  <p>
-    <a href="https://trendshift.io/repositories/193355?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-193355" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/193355" alt="jieapi/AiCode | Trendshift" width="220" height="48" /></a>
   </p>
 </div>
 
@@ -73,7 +69,7 @@ AiCode is a universal AI coding assistant that runs on Android. It ships with a 
 
 > Requirements: Android 8.0+ (API 26), `arm64-v8a` / `x86_64`.
 
-1. **Install**: download the APK from the [latest release](https://github.com/jieapi/aicode/releases/latest) or the [mirror link](https://aicode.murk.top/download) (pick `universal` if you are unsure of your device architecture).
+1. **Install**: download the APK from the [latest release](https://gitea.com/suiying1120/suiyingcode/releases) or the [mirror link](https://aicode.murk.top/download) (pick `universal` if you are unsure of your device architecture).
 2. **Set up a model**: open Settings → AI Vendors, add a preset or custom provider and enter your API key.
 3. **Initialize the environment**: back on the home screen, tap "More" (⋮) at the top right → "Terminal"; the first visit initializes the local container automatically. You can also switch to a remote SSH backend under Container & Images.
 
@@ -120,7 +116,7 @@ Create a new session and start working with the AI agent. More tutorials are in 
 | **Emulators / Chromebooks** | `aicode-x86_64-<version>.apk` | `x86solo`, for x86_64 devices |
 | **Universal (pick this if unsure)** | `aicode-universal-<version>.apk` | Both ABIs and both container images |
 
-- **GitHub Releases**: [latest stable](https://github.com/jieapi/aicode/releases/latest) · [all versions](https://github.com/jieapi/aicode/releases)
+- **GitHub Releases**: [latest stable](https://gitea.com/suiying1120/suiyingcode/releases) · [all versions](https://github.com/jieapi/aicode/releases)
 - **Mirror direct link**: if GitHub is slow, the [mirror link](https://aicode.murk.top/download) downloads the latest stable `universal` APK directly; in-app update checks try the mirror first and fall back to GitHub automatically
 - **In-app update**: tap the version row under Settings → About to check for updates; the app picks the APK matching your device ABI
 
@@ -140,7 +136,7 @@ To try it, download the RC from the Releases page, or switch Settings → About 
 <summary><b>Beta builds (built automatically from every main commit, for testing only)</b></summary>
 <br />
 
-Beta builds contain features that have not been officially released yet and may be unstable; they are not recommended as your daily driver. If something breaks, please open an [Issue](https://github.com/jieapi/aicode/issues) with the version number and build hash.
+Beta builds contain features that have not been officially released yet and may be unstable; they are not recommended as your daily driver. If something breaks, please open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) with the version number and build hash.
 
 - **Installs side by side with the stable app**: the package name is `com.aicode.beta`, so it never replaces the stable app, but the two keep separate data (providers, history and containers must be set up again).
 - **`universal` only**: the version looks like `x.y.z-dev.N+g<hash>` and the file name carries a 7-character short hash.
@@ -182,11 +178,11 @@ Most ARM64 phones should use `aicode-arm64-<version>.apk` (the smallest). If you
 
 ## Support & Feedback
 
-> I've been a bit busy lately, so replies may be slow. If you run into a problem, please open an [Issue](https://github.com/jieapi/aicode/issues) and I'll get to them in batch — thanks for your patience and support.
+> I've been a bit busy lately, so replies may be slow. If you run into a problem, please open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) and I'll get to them in batch — thanks for your patience and support.
 
 - **Support the project**: if AiCode helps you, a [Star](https://github.com/jieapi/aicode) is appreciated, and you can also sponsor ongoing development on **[Afdian](https://ifdian.net/a/jieapi)**.
 - **QQ group**: join the [AiCode QQ group](https://qm.qq.com/q/ByvqODJdIs) (group number: `1107110698`).
-- **Bug reports / suggestions**: open an [Issue](https://github.com/jieapi/aicode/issues) with reproduction steps, device model and OS version.
+- **Bug reports / suggestions**: open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) with reproduction steps, device model and OS version.
 - **Contributing**: pull requests are welcome at [Pull Request](https://github.com/jieapi/aicode/pulls).
 
 ## Project Activity

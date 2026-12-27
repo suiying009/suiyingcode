@@ -112,13 +112,13 @@ private fun GoalBannerRow(
         GoalStatus.BLOCKED, GoalStatus.EXHAUSTED -> MaterialTheme.colorScheme.error
         GoalStatus.PAUSED -> MaterialTheme.semanticColors.subtleText
     }
-    Surface(
+    com.aicode.core.theme.LiquidGlassSurface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = Spacing.sm),
         shape = RoundedCornerShape(Radius.lg),
-        color = MaterialTheme.colorScheme.surface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        thickness = com.aicode.core.theme.GlassThickness.THIN,
+        haze = true
     ) {
         Row(
             modifier = Modifier

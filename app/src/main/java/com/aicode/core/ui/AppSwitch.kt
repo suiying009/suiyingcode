@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
@@ -43,20 +45,34 @@ fun AppSwitch(
 ) {
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
-    // 轨道颜色
+    // 轨道颜色：关闭态为通透玻璃槽，开启态为主色玻璃
+    val trackShape = RoundedCornerShape(12.dp)
     val targetTrackColor = when {
         checked -> MaterialTheme.colorScheme.primary
-        isLight -> Color(0xFFE2E8F0)
-        else -> Color(0xFF334155)
+        isLight -> Color(0xFFDCE4EE).copy(alpha = 0.72f)
+        else -> Color(0xFF334155).copy(alpha = 0.78f)
     }
     val animatedTrackColor by animateColorAsState(
         targetValue = targetTrackColor,
         animationSpec = tween(Motion.DURATION_MEDIUM_MS),
         label = "switchTrackColor"
     )
+    val trackBrush = Brush.verticalGradient(
+        listOf(
+            animatedTrackColor.copy(alpha = (animatedTrackColor.alpha * 0.86f).coerceAtLeast(0.01f)),
+            animatedTrackColor
+        )
+    )
+    val trackRim = Brush.verticalGradient(
+        listOf(
+            Color.White.copy(alpha = if (isLight) 0.75f else 0.22f),
+            Color.White.copy(alpha = 0.04f)
+        )
+    )
 
-    // 滑块颜色
-    val thumbColor = if (isLight) Color.White else Color(0xFFF8FAFC)
+    // 滑块颜色：白色玻璃珠，顶部受光、底部微暗
+    val thumbTop = if (isLight) Color.White else Color(0xFFF8FAFC)
+    val thumbBottom = if (isLight) Color(0xFFE9F0F8) else Color(0xFFDCE5F0)
 
     // 滑块位移（轨道宽 42dp，内边距 2dp，滑块 20dp，位移范围 2dp -> 20dp）
     val thumbOffset by animateDpAsState(
@@ -83,16 +99,19 @@ fun AppSwitch(
             .alpha(if (enabled) 1f else 0.4f)
             .then(toggleModifier)
             .size(width = 42.dp, height = 24.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(animatedTrackColor),
+            .clip(trackShape)
+            .background(trackBrush)
+            .border(0.8.dp, trackRim, trackShape),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .size(20.dp)
-                .shadow(elevation = 2.dp, shape = CircleShape)
-                .background(thumbColor, CircleShape)
+                .shadow(elevation = 2.dp, shape = CircleShape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.14f))
+                .clip(CircleShape)
+                .background(Brush.verticalGradient(listOf(thumbTop, thumbBottom)))
+                .border(0.8.dp, Color.White.copy(alpha = 0.85f), CircleShape)
         )
     }
 }

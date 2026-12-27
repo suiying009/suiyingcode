@@ -30,13 +30,18 @@ import com.aicode.core.theme.semanticColors
 @Composable
 fun appTextFieldColors(
     isLight: Boolean = MaterialTheme.colorScheme.background.luminance() > 0.5f,
-    unfocusedContainerColor: Color = MaterialTheme.semanticColors.cardSurface,
-    focusedContainerColor: Color = if (isLight) MaterialTheme.semanticColors.cardSurface
-    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
+    unfocusedContainerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = if (isLight) 0.72f else 0.62f),
+    focusedContainerColor: Color = if (isLight) Color.White.copy(alpha = 0.86f)
+    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
 ): TextFieldColors {
+    // 弹窗等透明底场景：浅色玻璃亮边会融进底色，退回常规语义描边
+    val transparentContainer = unfocusedContainerColor.alpha < 0.05f
     return OutlinedTextFieldDefaults.colors(
-        unfocusedBorderColor = if (isLight) MaterialTheme.colorScheme.outlineVariant
-        else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+        unfocusedBorderColor = when {
+            transparentContainer -> MaterialTheme.colorScheme.outlineVariant
+            isLight -> Color.White.copy(alpha = 0.88f)
+            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+        },
         focusedBorderColor = MaterialTheme.colorScheme.primary,
         unfocusedContainerColor = unfocusedContainerColor,
         focusedContainerColor = focusedContainerColor,

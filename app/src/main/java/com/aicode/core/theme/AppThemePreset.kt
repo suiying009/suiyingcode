@@ -305,11 +305,15 @@ private fun deriveSemanticColors(seed: AppThemeSeed, dark: Boolean): AppSemantic
         diffRemove = error,
         diffRemoveBg = error.copy(alpha = overlayAlpha),
         subtleText = lerp(seed.onSurfaceVariant, seed.surface, 0.25f),
-        subtleBorder = seed.outlineVariant,
-        cardSurface = seed.surface,
-        pageBackground = seed.background,
-        mutedSurface = seed.surfaceVariant,
-        capsuleSurface = lerp(seed.surfaceVariant, seed.onSurface, 0.07f),
+        subtleBorder = seed.outlineVariant.copy(alpha = if (dark) 0.55f else 0.70f),
+        // 液体玻璃：语义表面带通透度，让页面环境光晕与玻璃折射透出；
+        // 文字仍使用不透明 onSurface / onSurfaceVariant，保证阅读对比度。
+        cardSurface = seed.surface.copy(alpha = if (dark) 0.80f else 0.86f),
+        // 页面底色保留通透度：根层已铺不透明主题底色 + 环境光晕，页面这层半透明叠加后光晕自然透出
+        pageBackground = seed.background.copy(alpha = if (dark) 0.66f else 0.62f),
+        mutedSurface = seed.surfaceVariant.copy(alpha = if (dark) 0.58f else 0.64f),
+        capsuleSurface = lerp(seed.surfaceVariant, seed.surface, 0.45f)
+            .copy(alpha = if (dark) 0.62f else 0.74f),
         buttonMutedBg = lerp(seed.surfaceVariant, seed.onSurface, 0.03f)
     )
 }

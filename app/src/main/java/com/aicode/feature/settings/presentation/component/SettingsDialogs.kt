@@ -38,6 +38,7 @@ import com.aicode.core.ui.MarkdownContent
 import com.aicode.core.util.LogLevel
 import com.aicode.R
 import com.aicode.feature.agent.domain.mcp.McpServerStatus
+import com.aicode.feature.settings.data.repository.ChatWallpaperSettings
 import com.aicode.feature.settings.presentation.SettingsViewModel
 import com.aicode.feature.settings.presentation.SkillImportState
 import com.aicode.feature.agent.domain.skill.SkillImportError
@@ -68,6 +69,7 @@ internal data class SettingsDialogsState(
     val terminalSettings: TerminalSettings,
     val backgroundImagePath: String?,
     val backgroundAlpha: Float,
+    val chatWallpaper: ChatWallpaperSettings,
     val languageTag: String?,
     val imageSourceOptions: List<String>,
     val selectedImageSource: String,
@@ -217,6 +219,17 @@ internal fun SettingsRootDialogs(state: SettingsDialogsState, ui: SettingsUiStat
                     onAlphaChange = { viewModel.setBackgroundAlpha(it) },
                     onRemove = { viewModel.clearBackgroundImage() },
                     onDismiss = { showBackgroundSheet = false }
+                )
+            }
+
+            if (showChatWallpaperSheet) {
+                ChatWallpaperSheet(
+                    settings = chatWallpaper,
+                    onPickImage = { viewModel.setChatWallpaper(it) },
+                    onDimChange = { viewModel.setChatWallpaperDim(it) },
+                    onBlurChange = { viewModel.setChatWallpaperBlur(it) },
+                    onRemove = { viewModel.clearChatWallpaper() },
+                    onDismiss = { showChatWallpaperSheet = false }
                 )
             }
 

@@ -56,7 +56,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.aicode.core.theme.GlassThickness
 import com.aicode.core.theme.Radius
+import com.aicode.core.theme.liquidGlass
 import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.semanticColors
 import kotlinx.coroutines.launch
@@ -92,50 +94,7 @@ fun FloatingTabBar(
         label = "tabbar-content-alpha"
     )
 
-    val colorScheme = MaterialTheme.colorScheme
-    val surfaceColor = colorScheme.surface
-    val surfaceVariantColor = colorScheme.surfaceVariant
-    val outlineVariantColor = colorScheme.outlineVariant
-    val primaryContainerColor = colorScheme.primaryContainer
-    val cardSurfaceColor = MaterialTheme.semanticColors.cardSurface
-    val mutedSurfaceColor = MaterialTheme.semanticColors.mutedSurface
-    val pageBackgroundColor = MaterialTheme.semanticColors.pageBackground
-
-    // 材质与描边画笔
-    val glassBackgroundBrush = remember(isLight, surfaceColor, surfaceVariantColor, cardSurfaceColor, mutedSurfaceColor) {
-        if (isLight) {
-            Brush.verticalGradient(
-                listOf(cardSurfaceColor.copy(alpha = 0.94f), mutedSurfaceColor.copy(alpha = 0.90f))
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(
-                    surfaceVariantColor.copy(alpha = 0.92f),
-                    surfaceColor.copy(alpha = 0.88f)
-                )
-            )
-        }
-    }
-
-    val glassBorderBrush = remember(isLight, outlineVariantColor, pageBackgroundColor) {
-        if (isLight) {
-            Brush.verticalGradient(
-                listOf(
-                    Color.Black.copy(alpha = 0.12f),
-                    Color.Black.copy(alpha = 0.06f),
-                    Color.Black.copy(alpha = 0.14f)
-                )
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(
-                    outlineVariantColor.copy(alpha = 0.55f),
-                    outlineVariantColor.copy(alpha = 0.20f),
-                    pageBackgroundColor.copy(alpha = 0.60f)
-                )
-            )
-        }
-    }
+    val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
 
     val tabBounds = remember { mutableStateMapOf<Int, Rect>() }
     val density = LocalDensity.current
@@ -169,7 +128,7 @@ fun FloatingTabBar(
             .height(68.dp)
             .background(
                 Brush.verticalGradient(
-                    listOf(maskColor.copy(alpha = 0f), maskColor.copy(alpha = 0.98f))
+                    listOf(maskColor.copy(alpha = 0f), maskColor.copy(alpha = 0.90f))
                 )
             ),
         contentAlignment = Alignment.BottomCenter
@@ -178,15 +137,12 @@ fun FloatingTabBar(
             modifier = Modifier
                 .padding(bottom = 6.dp)
                 .graphicsLayer { alpha = contentAlpha }
-                .shadow(
-                    elevation = 8.dp,
+                .liquidGlass(
                     shape = RoundedCornerShape(Radius.pill),
-                    ambientColor = if (isLight) Color.Black.copy(alpha = 0.08f) else Color(0xFF040A14).copy(alpha = 0.35f),
-                    spotColor = if (isLight) Color.Black.copy(alpha = 0.14f) else Color(0xFF040A14).copy(alpha = 0.50f)
+                    thickness = GlassThickness.REGULAR,
+                    haze = true,
+                    shadowElevation = 6.dp
                 )
-                .clip(RoundedCornerShape(Radius.pill))
-                .background(glassBackgroundBrush)
-                .border(1.dp, glassBorderBrush, RoundedCornerShape(Radius.pill))
                 .padding(horizontal = 6.dp, vertical = 3.dp)
                 .pointerInput(items) {
                     detectDragGesturesAfterLongPress(
@@ -234,27 +190,6 @@ fun FloatingTabBar(
 
             if (tabWidth > 0f) {
                 val indicatorWidthDp = with(density) { tabWidth.toDp() }
-                val indicatorBrush = remember(isLight, primaryContainerColor) {
-                    if (isLight) {
-                        Brush.verticalGradient(
-                            listOf(primaryContainerColor.copy(alpha = 0.95f), primaryContainerColor.copy(alpha = 0.85f))
-                        )
-                    } else {
-                        Brush.verticalGradient(
-                            listOf(primaryContainerColor.copy(alpha = 0.90f), primaryContainerColor.copy(alpha = 0.72f))
-                        )
-                    }
-                }
-
-                val indicatorBorderBrush = remember(isLight, primaryContainerColor) {
-                    Brush.verticalGradient(
-                        listOf(
-                            if (isLight) Color.Black.copy(alpha = 0.08f) else primaryContainerColor.copy(alpha = 0.35f),
-                            if (isLight) Color.Black.copy(alpha = 0.02f) else primaryContainerColor.copy(alpha = 0.08f)
-                        )
-                    )
-                }
-
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
@@ -265,15 +200,13 @@ fun FloatingTabBar(
                         }
                         .width(indicatorWidthDp)
                         .height(44.dp)
-                        .shadow(
-                            elevation = 2.dp,
+                        .liquidGlass(
                             shape = RoundedCornerShape(Radius.pill),
-                            ambientColor = Color.Black.copy(alpha = 0.06f),
-                            spotColor = Color.Black.copy(alpha = 0.08f)
+                            thickness = GlassThickness.THIN,
+                            tint = primaryContainerColor.copy(alpha = if (isLight) 0.78f else 0.62f),
+                            haze = false,
+                            shadowElevation = 2.dp
                         )
-                        .clip(RoundedCornerShape(Radius.pill))
-                        .background(indicatorBrush)
-                        .border(1.dp, indicatorBorderBrush, RoundedCornerShape(Radius.pill))
                 )
             }
 
@@ -376,49 +309,7 @@ fun FloatingTabBar(
     )
 
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val colorScheme = MaterialTheme.colorScheme
-    val surfaceColor = colorScheme.surface
-    val surfaceVariantColor = colorScheme.surfaceVariant
-    val outlineVariantColor = colorScheme.outlineVariant
-    val primaryContainerColor = colorScheme.primaryContainer
-    val cardSurfaceColor = MaterialTheme.semanticColors.cardSurface
-    val mutedSurfaceColor = MaterialTheme.semanticColors.mutedSurface
-    val pageBackgroundColor = MaterialTheme.semanticColors.pageBackground
-
-    val glassBackgroundBrush = remember(isLight, surfaceColor, surfaceVariantColor, cardSurfaceColor, mutedSurfaceColor) {
-        if (isLight) {
-            Brush.verticalGradient(
-                listOf(cardSurfaceColor.copy(alpha = 0.94f), mutedSurfaceColor.copy(alpha = 0.90f))
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(
-                    surfaceVariantColor.copy(alpha = 0.92f),
-                    surfaceColor.copy(alpha = 0.88f)
-                )
-            )
-        }
-    }
-
-    val glassBorderBrush = remember(isLight, outlineVariantColor, pageBackgroundColor) {
-        if (isLight) {
-            Brush.verticalGradient(
-                listOf(
-                    Color.Black.copy(alpha = 0.12f),
-                    Color.Black.copy(alpha = 0.06f),
-                    Color.Black.copy(alpha = 0.14f)
-                )
-            )
-        } else {
-            Brush.verticalGradient(
-                listOf(
-                    outlineVariantColor.copy(alpha = 0.55f),
-                    outlineVariantColor.copy(alpha = 0.20f),
-                    pageBackgroundColor.copy(alpha = 0.60f)
-                )
-            )
-        }
-    }
+    val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
 
     val tabBounds = remember { mutableStateMapOf<Int, Rect>() }
     val currentSelected by rememberUpdatedState(selected)
@@ -453,7 +344,7 @@ fun FloatingTabBar(
             .height(68.dp)
             .background(
                 Brush.verticalGradient(
-                    listOf(maskColor.copy(alpha = 0f), maskColor.copy(alpha = 0.98f))
+                    listOf(maskColor.copy(alpha = 0f), maskColor.copy(alpha = 0.90f))
                 )
             ),
         contentAlignment = Alignment.BottomCenter
@@ -462,15 +353,12 @@ fun FloatingTabBar(
             modifier = Modifier
                 .padding(bottom = 6.dp)
                 .graphicsLayer { alpha = contentAlpha }
-                .shadow(
-                    elevation = 8.dp,
+                .liquidGlass(
                     shape = RoundedCornerShape(Radius.pill),
-                    ambientColor = if (isLight) Color.Black.copy(alpha = 0.08f) else Color(0xFF040A14).copy(alpha = 0.35f),
-                    spotColor = if (isLight) Color.Black.copy(alpha = 0.14f) else Color(0xFF040A14).copy(alpha = 0.50f)
+                    thickness = GlassThickness.REGULAR,
+                    haze = true,
+                    shadowElevation = 6.dp
                 )
-                .clip(RoundedCornerShape(Radius.pill))
-                .background(glassBackgroundBrush)
-                .border(1.dp, glassBorderBrush, RoundedCornerShape(Radius.pill))
                 .padding(horizontal = 6.dp, vertical = 3.dp)
                 .pointerInput(items) {
                     detectDragGesturesAfterLongPress(
@@ -499,27 +387,6 @@ fun FloatingTabBar(
 
             if (tabWidth > 0f) {
                 val indicatorWidthDp = with(density) { tabWidth.toDp() }
-                val indicatorBrush = remember(isLight, primaryContainerColor) {
-                    if (isLight) {
-                        Brush.verticalGradient(
-                            listOf(primaryContainerColor.copy(alpha = 0.95f), primaryContainerColor.copy(alpha = 0.85f))
-                        )
-                    } else {
-                        Brush.verticalGradient(
-                            listOf(primaryContainerColor.copy(alpha = 0.90f), primaryContainerColor.copy(alpha = 0.72f))
-                        )
-                    }
-                }
-
-                val indicatorBorderBrush = remember(isLight, primaryContainerColor) {
-                    Brush.verticalGradient(
-                        listOf(
-                            if (isLight) Color.Black.copy(alpha = 0.08f) else primaryContainerColor.copy(alpha = 0.35f),
-                            if (isLight) Color.Black.copy(alpha = 0.02f) else primaryContainerColor.copy(alpha = 0.08f)
-                        )
-                    )
-                }
-
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
@@ -530,15 +397,13 @@ fun FloatingTabBar(
                         }
                         .width(indicatorWidthDp)
                         .height(44.dp)
-                        .shadow(
-                            elevation = 2.dp,
+                        .liquidGlass(
                             shape = RoundedCornerShape(Radius.pill),
-                            ambientColor = Color.Black.copy(alpha = 0.06f),
-                            spotColor = Color.Black.copy(alpha = 0.08f)
+                            thickness = GlassThickness.THIN,
+                            tint = primaryContainerColor.copy(alpha = if (isLight) 0.78f else 0.62f),
+                            haze = false,
+                            shadowElevation = 2.dp
                         )
-                        .clip(RoundedCornerShape(Radius.pill))
-                        .background(indicatorBrush)
-                        .border(1.dp, indicatorBorderBrush, RoundedCornerShape(Radius.pill))
                 )
             }
 

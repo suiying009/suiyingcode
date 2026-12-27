@@ -37,6 +37,7 @@ import com.aicode.core.theme.Spacing
 import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
 import com.aicode.core.theme.semanticColors
+import com.aicode.core.theme.liquidGlass
 import com.aicode.feature.onboarding.domain.OnboardingStep
 import com.aicode.feature.onboarding.presentation.onboardingTarget
 import com.aicode.feature.agent.domain.model.AgentMode
@@ -77,9 +78,10 @@ internal fun ChatInputToolbar(
                 AgentMode.AUTO -> semantic.warningContainer to semantic.onWarningContainer
                 AgentMode.BUILD -> semantic.successContainer to semantic.onSuccessContainer
             }
-            Surface(
+            com.aicode.core.theme.LiquidGlassSurface(
                 shape = RoundedCornerShape(16.dp),
-                color = modeColor,
+                thickness = com.aicode.core.theme.GlassThickness.THIN,
+                tint = modeColor.copy(alpha = 0.82f),
                 modifier = Modifier
                     .onboardingTarget(OnboardingStep.AUTO_MODE)
                     .clickable {
@@ -254,8 +256,13 @@ internal fun SendButton(
         Box(
             modifier = Modifier
                 .size(36.dp)
-                .clip(CircleShape)
-                .background(buttonColor)
+                .liquidGlass(
+                    shape = CircleShape,
+                    thickness = com.aicode.core.theme.GlassThickness.THIN,
+                    tint = buttonColor.copy(alpha = if (clickable) 0.94f else 0.7f),
+                    gloss = clickable,
+                    shadowElevation = if (clickable) 4.dp else 0.dp
+                )
                 .clickable(enabled = clickable, onClick = if (showStop) onStop else onSend),
             contentAlignment = Alignment.Center
         ) {

@@ -34,6 +34,7 @@ import com.aicode.feature.execution.domain.ExecutionBackend
 import com.aicode.feature.execution.domain.ExecutionMode
 import com.aicode.feature.plugin.domain.PluginTheme
 import com.aicode.feature.settings.data.repository.AppearanceConfiguration
+import com.aicode.feature.settings.data.repository.ChatWallpaperSettings
 import com.aicode.feature.settings.data.repository.UpdateChannel
 import com.aicode.feature.settings.domain.model.AppThemeMode
 import com.aicode.feature.settings.domain.model.DefaultSessionMode
@@ -129,6 +130,11 @@ class SettingsViewModel @Inject constructor(
     fun setBackgroundImage(uri: Uri) = appearanceHolder.setBackgroundImage(uri)
     fun clearBackgroundImage() = appearanceHolder.clearBackgroundImage()
     fun setBackgroundAlpha(alpha: Float) = appearanceHolder.setBackgroundAlpha(alpha)
+    val chatWallpaper: StateFlow<ChatWallpaperSettings> get() = appearanceHolder.chatWallpaper
+    fun setChatWallpaper(uri: Uri) = appearanceHolder.setChatWallpaper(uri)
+    fun clearChatWallpaper() = appearanceHolder.clearChatWallpaper()
+    fun setChatWallpaperDim(dim: Float) = appearanceHolder.setChatWallpaperDim(dim)
+    fun setChatWallpaperBlur(blur: Float) = appearanceHolder.setChatWallpaperBlur(blur)
 
     // ── 全局代理 ──
 

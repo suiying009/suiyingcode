@@ -33,7 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import com.aicode.core.theme.liquidGlass
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -657,9 +659,16 @@ fun AppNavigation(
             drawerContent = {
                 ModalDrawerSheet(
                     drawerShape = RectangleShape,
-                    drawerContainerColor = settingsPageBackground(),
+                    // 液体玻璃抽屉：透明底 + 根层 Haze 捕获，抽屉打开时能把背后的页面内容实时模糊折射
+                    drawerContainerColor = Color.Transparent,
                     drawerTonalElevation = 0.dp,
-                    modifier = Modifier.width(drawerWidth())
+                    modifier = Modifier
+                        .width(drawerWidth())
+                        .liquidGlass(
+                            shape = RectangleShape,
+                            thickness = com.aicode.core.theme.GlassThickness.REGULAR,
+                            haze = true
+                        )
                 ) {
                     drawerBody(
                         drawerState.currentValue == DrawerValue.Open ||

@@ -21,6 +21,7 @@ import com.aicode.R
 import com.aicode.core.ui.McpPill
 import com.aicode.feature.settings.domain.model.AppThemeMode
 import com.aicode.feature.settings.data.repository.BackgroundSettingsRepository
+import com.aicode.feature.settings.data.repository.ChatWallpaperSettings
 import com.aicode.core.plugin.PluginPage
 import com.aicode.core.plugin.PluginUiSlots
 import com.aicode.core.ui.pluginPageIcon
@@ -70,8 +71,10 @@ internal fun SettingsMenu(
     currentLanguageDisplayName: String,
     backgroundImagePath: String?,
     backgroundAlpha: Float,
+    chatWallpaper: ChatWallpaperSettings,
     onOpenTerminalSettingsSheet: () -> Unit,
     onOpenBackgroundSheet: () -> Unit,
+    onOpenChatWallpaperSheet: () -> Unit,
     onOpenLanguageSheet: () -> Unit,
     onOpenManual: () -> Unit,
     onRerunOnboarding: () -> Unit,
@@ -140,6 +143,21 @@ internal fun SettingsMenu(
                     Text(
                         text = if (backgroundImagePath != null) "${BackgroundSettingsRepository.alphaToSlider(backgroundAlpha).toInt()}%"
                         else stringResource(R.string.settings_background_image_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.semanticColors.subtleText
+                    )
+                }
+            )
+            SettingsDivider()
+            SettingsRow(
+                icon = FeatherIcons.Image,
+                iconKey = "settings.chatWallpaper",
+                title = stringResource(R.string.settings_chat_wallpaper),
+                onClick = onOpenChatWallpaperSheet,
+                trailing = {
+                    Text(
+                        text = if (chatWallpaper.imagePath != null) stringResource(R.string.settings_chat_wallpaper_active)
+                        else stringResource(R.string.settings_chat_wallpaper_none),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.semanticColors.subtleText
                     )

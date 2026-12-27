@@ -38,7 +38,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aicode.R
+import com.aicode.core.theme.GlassThickness
+import com.aicode.core.theme.LiquidGlassSurface
 import com.aicode.core.theme.Spacing
+import com.aicode.core.theme.liquidGlass
 import com.aicode.core.theme.ThemeIcon
 import com.aicode.core.theme.ThemeIconRole
 import com.aicode.core.theme.semanticColors
@@ -119,11 +122,10 @@ internal fun SettingsGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
+    LiquidGlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.semanticColors.cardSurface,
-        shadowElevation = 0.dp
+        thickness = GlassThickness.ULTRA_THIN
     ) {
         Column(content = content)
     }
@@ -144,8 +146,10 @@ internal fun LazyGroupItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.semanticColors.cardSurface)
+            .liquidGlass(
+                shape = RoundedCornerShape(14.dp),
+                thickness = GlassThickness.ULTRA_THIN
+            )
     ) {
         content()
     }
@@ -258,10 +262,11 @@ internal fun ModelSearchField(
     iconKey: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    Surface(
+    LiquidGlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(50),
-        color = containerColor
+        thickness = GlassThickness.THIN,
+        tint = containerColor
     ) {
         Row(
             // 行高固定：尾部控件（清除按钮的 IconButton 自带 48dp 最小触摸目标）比正文行高更高，

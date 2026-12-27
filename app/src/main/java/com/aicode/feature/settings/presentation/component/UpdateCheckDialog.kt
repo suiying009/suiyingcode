@@ -168,14 +168,14 @@ private fun ChangelogText(changelog: String) {
 }
 
 /**
- * 指定版本 tag 的 GitHub Release 页面地址；tag 为空时回退到最新正式版页面。
+ * 指定版本 tag 的 Gitea Release 页面地址；tag 为空时回退到 Release 列表页。
  *
  * GitHub 的 `releases/latest` 只解析到最新的**正式** release（预发布不计入），最新版通道
  * 检测到 RC 时跳过去会看到旧的稳定版，因此必须按 tag 直达对应版本页面。
  */
 internal fun githubReleaseUrl(tag: String?): String = when {
-    tag.isNullOrBlank() -> "$GITHUB_RELEASES_URL/latest"
-    else -> "$GITHUB_RELEASES_URL/tag/${Uri.encode(tag)}"
+    tag.isNullOrBlank() -> GITEA_RELEASES_URL
+    else -> "$GITEA_RELEASES_URL/tag/${Uri.encode(tag)}"
 }
 
-private const val GITHUB_RELEASES_URL = "https://github.com/jieapi/aicode/releases"
+private const val GITEA_RELEASES_URL = "https://gitea.com/suiying1120/suiyingcode/releases"

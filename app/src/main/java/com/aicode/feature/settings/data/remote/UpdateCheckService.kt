@@ -3,8 +3,7 @@ package com.aicode.feature.settings.data.remote
 import android.content.Context
 import android.os.Build
 import com.aicode.R
-import com.aicode.core.net.GitHubApi
-import com.aicode.core.net.GitHubRateLimitException
+import com.aicode.core.net.GiteaApi
 import com.aicode.core.util.compareVersions
 import com.aicode.core.util.parseVersionTag
 import com.aicode.feature.settings.data.repository.UpdateChannel
@@ -12,7 +11,6 @@ import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -53,7 +51,7 @@ sealed interface UpdateCheckResult {
 }
 
 /**
- * 从 GitHub Releases 拉取版本信息并生成更新日志；请求经 [GitHubApi] 直连并附带可选 token。
+ * 从 Gitea Releases 拉取版本信息并生成更新日志；请求经 [GiteaApi] 直连公开仓库接口。
  *
  * 稳定版通道过滤预发布（RC），最新版通道包含预发布；只统计严格高于当前版本的 release，
  * 更新日志按版本从高到低拼接（版本号 + 正文，轻量清理 markdown 标题/粗体）。
@@ -62,12 +60,12 @@ sealed interface UpdateCheckResult {
 @Singleton
 class UpdateCheckService @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val api: GitHubApi
+    private val api: GiteaApi
 ) {
     suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): UpdateCheckResult =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = api.getJson("$GITHUB_RELEASES_API?per_page=50")
+                val body = api.getJson("$GITEA_RELEASES_API?per_page=50")
                 val array = runCatching { JsonParser.parseString(body).asJsonArray }
                     .getOrNull()
                     ?: return@runCatching UpdateCheckResult.Error(context.getString(R.string.about_parse_version_failed))
@@ -103,14 +101,7 @@ class UpdateCheckService @Inject constructor(
                     )
                 }
             }.getOrElse { e ->
-                if (e is GitHubRateLimitException) {
-                    val minutes = ceil((e.resetAtEpochSeconds * 1000 - System.currentTimeMillis()) / 60_000.0)
-                        .toInt()
-                        .coerceAtLeast(1)
-                    UpdateCheckResult.Error(context.getString(R.string.about_github_rate_limited, minutes))
-                } else {
-                    UpdateCheckResult.Error(e.message ?: context.getString(R.string.about_network_error))
-                }
+                UpdateCheckResult.Error(e.message ?: context.getString(R.string.about_network_error))
             }
         }
 
@@ -127,7 +118,7 @@ class UpdateCheckService @Inject constructor(
         )
     }
 
-    /** 轻量清理 markdown：去掉行首标题符与粗体标记，并删除 GitHub 自动生成的标题/链接行，保留纯文本便于直接阅读。 */
+    /** 轻量清理 markdown：去掉行首标题符与粗体标记，并删除自动生成的标题/链接行，保留纯文本便于直接阅读。 */
     private fun cleanMarkdown(text: String): String = text
         .lines()
         .map { it.trimEnd().replace("**", "") }
@@ -166,7 +157,7 @@ class UpdateCheckService @Inject constructor(
         } ?: emptyList()
 
     private companion object {
-        const val GITHUB_RELEASES_API = "https://api.github.com/repos/jieapi/aicode/releases"
+        const val GITEA_RELEASES_API = "https://gitea.com/api/v1/repos/suiying1120/suiyingcode/releases"
         const val SHA256_PREFIX = "sha256:"
     }
 }
@@ -184,19 +175,27 @@ internal fun preferredAbiToken(supportedAbis: List<String>): String? =
         }
     }
 
+/** 更新包资产前缀：新品牌优先，旧前缀仅用于兼容历史 Release。 */
+private val APP_ASSET_PREFIXES = listOf("suiyingcode-", "aicode-")
+
 /**
  * 从 Release 资产里挑出更新包。
  *
- * 资产命名由 CI 决定（`aicode-<架构>-<版本>.apk`，见 `.github/workflows/android-release.yml`）。
+ * 资产命名约定为 `suiyingcode-<架构>-<标签>.apk`（如 `suiyingcode-universal-v1.7.0.apk`），
+ * 同时兼容旧前缀 `aicode-`，方便从历史 Release 平滑过渡。
  * 同一 Release 里还混着 `mapping.txt.gz`，所以只认 `.apk` 结尾；精确名没命中时依次退让为
  * 「含架构段」→ `universal`，都不命中返回 null（该版本没有可用安装包，只能去浏览器下载）。
- * 一律按 API 返回的资产名匹配，不自己拼下载 URL——CI 曾因段序拼错导致资产匹配不上。
+ * 一律按 API 返回的资产名匹配，不自己拼下载 URL。
  */
 internal fun selectUpdateAsset(assets: List<UpdateAsset>, rawTag: String, abiToken: String?): UpdateAsset? {
     val apks = assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
-    if (abiToken != null) {
-        apks.firstOrNull { it.name.equals("aicode-$abiToken-$rawTag.apk", ignoreCase = true) }?.let { return it }
-        apks.firstOrNull { it.name.startsWith("aicode-$abiToken-", ignoreCase = true) }?.let { return it }
+    // 整个前缀阶段依次尝试：精确名 → 含架构段 → universal；新品牌前缀整体优先于旧前缀。
+    for (prefix in APP_ASSET_PREFIXES) {
+        if (abiToken != null) {
+            apks.firstOrNull { it.name.equals("$prefix$abiToken-$rawTag.apk", ignoreCase = true) }?.let { return it }
+            apks.firstOrNull { it.name.startsWith("$prefix$abiToken-", ignoreCase = true) }?.let { return it }
+        }
+        apks.firstOrNull { it.name.startsWith("${prefix}universal-", ignoreCase = true) }?.let { return it }
     }
-    return apks.firstOrNull { it.name.startsWith("aicode-universal-", ignoreCase = true) }
+    return null
 }

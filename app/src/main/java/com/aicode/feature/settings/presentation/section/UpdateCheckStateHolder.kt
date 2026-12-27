@@ -32,7 +32,7 @@ class UpdateCheckStateHolder @Inject constructor(
     private val apkVerifier: ApkVerifier
 ) : SectionStateHolder() {
     private companion object {
-        /** 正式包的 applicationId：只有它能应用内覆盖安装 GitHub Releases 里的包。 */
+        /** 正式包的 applicationId：只有它能应用内覆盖安装 Gitea Releases 里的包。 */
         const val RELEASE_APPLICATION_ID = "com.aicode"
     }
 
@@ -161,7 +161,7 @@ class UpdateCheckStateHolder @Inject constructor(
             )
             val result = apkDownloader.download(
                 url = asset.url,
-                fileName = "aicode-${target.latestTag}.apk",
+                fileName = "suiyingcode-${target.latestTag}.apk",
                 expectedSize = asset.size,
                 expectedSha256 = asset.sha256
             ) { downloaded, total ->

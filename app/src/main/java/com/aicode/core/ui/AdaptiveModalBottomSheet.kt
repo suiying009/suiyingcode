@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.aicode.core.theme.Spacing
+import com.aicode.core.theme.LiquidGlassSurface
 
 /**
  * 修复 Material3 ModalBottomSheet 已知 bug（issuetracker 486562294）：
@@ -85,9 +87,10 @@ fun AdaptiveModalBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
     shape: Shape = BottomSheetDefaults.ExpandedShape,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    // 液体玻璃：半透明底让下方页面微弱透出，tonalElevation 归零避免 M3 叠色破坏通透感
+    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
     contentColor: Color = contentColorFor(containerColor),
-    tonalElevation: Dp = BottomSheetDefaults.Elevation,
+    tonalElevation: Dp = 0.dp,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
@@ -126,23 +129,27 @@ fun AdaptiveModalBottomSheet(
             onDismissRequest = onDismissRequest,
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
-            Surface(
+            LiquidGlassSurface(
                 modifier = modifier
                     .widthIn(min = 280.dp, max = dialogMaxWidth)
                     .fillMaxWidth()
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xl)
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.85f).dp),
-                shape = RoundedCornerShape(16.dp),
-                color = containerColor,
-                contentColor = contentColor,
-                tonalElevation = tonalElevation
+                shape = RoundedCornerShape(20.dp),
+                thickness = com.aicode.core.theme.GlassThickness.THICK,
+                tint = containerColor,
+                shadowElevation = 10.dp
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Spacing.md)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalContentColor provides contentColor
                 ) {
-                    content()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = Spacing.md)
+                    ) {
+                        content()
+                    }
                 }
             }
         }
