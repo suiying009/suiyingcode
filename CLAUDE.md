@@ -58,7 +58,7 @@ feature-based 分层 + DDD。入口 `AIEditorApp` 初始化日志 / 保活、MCP
 - **工具类目**：`feature/agent/domain/tool/` 按能力分目录 —— `file` / `editor` / `explorer` / `container` / `search` / `browser` / `goal` / `memory` / `mode` / `question` / `shizuku` / `skill` / `subagent` / `todo` / `mcp`；各工具经 `ToolRegistry` 注册，执行权限由 `ToolPermissionManager` 与 `ToolPermissionPolicyEngine` 管控。
 - **远程 SSH 链路**（均在 `feature/execution/domain/`）：`RemoteSshConnection`（共享 sshj client）+ `RemoteSshEngine`（执行命令）+ `PortForwardManager`（服务器端口映射到手机 `127.0.0.1`）；文件经 workspace 的 `RemoteSftpFileAccess`、终端经 terminal 的 `RemoteTerminalSessionManager`，两者由各 feature 侧 DI 绑定到 execution 的 `BackendFileAccesses` / `BackendTerminalSessions` 端口。
 - **MCP**：`feature/agent/domain/mcp/`，支持本地 stdio 与远程 HTTP server，动态注册其工具。**DI**：Hilt，各 feature 自带 DI 模块。
-- **站点与文档**：`docs-site/` 为 VitePress 文档站（`npm --prefix docs-site run build`，构建同时导出 AI 文档）；`website/` 为 Vue 3 + Vite 官网（`npm --prefix website run build`，中英双语预渲染；改动跑 `npm --prefix website test`）。两者与 Android 构建相互独立。
+- **站点与文档**：`docs-site/` 为 VitePress 文档站（`npm --prefix docs-site run build`，构建同时导出 AI 文档）；与 Android 构建相互独立。
 
 ### 插件系统（预览）
 

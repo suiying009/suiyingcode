@@ -11,7 +11,7 @@
   </p>
   <p>
     <a href="https://gitea.com/suiying1120/suiyingcode/releases">Download</a> ·
-    <a href="https://aicode.murk.top">Docs</a> ·
+    <a href="https://gitea.com/suiying1120/suiyingcode/src/branch/main/docs-site/docs">Docs</a> ·
     <a href="#quick-start">Quick Start</a> ·
     <a href="#faq">FAQ</a> ·
     <a href="https://gitea.com/suiying1120/suiyingcode/issues">Feedback</a>
@@ -19,7 +19,6 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License GPL-3.0" /></a>
     <img src="https://img.shields.io/badge/Platform-Android-green.svg" alt="Android Platform" />
-    <a href="https://ifdian.net/a/jieapi"><img src="https://img.shields.io/badge/Sponsor-Afdian-946ce6.svg" alt="Sponsor on Afdian" /></a>
   </p>
 </div>
 
@@ -28,10 +27,10 @@
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="docs/screenshots/home.png" alt="AiCode home - AI chat with code generation and Markdown rendering" width="190" /></td>
-      <td align="center"><img src="docs/screenshots/git.png" alt="AiCode Git integration - visual commit history and branch management" width="190" /></td>
-      <td align="center"><img src="docs/screenshots/container.png" alt="AiCode container settings - container image management" width="190" /></td>
-      <td align="center"><img src="docs/screenshots/models.png" alt="AiCode model list - multi-provider model management" width="190" /></td>
+      <td align="center"><img src="docs/screenshots/home.png" alt="suiyingcode home - AI chat with code generation and Markdown rendering" width="190" /></td>
+      <td align="center"><img src="docs/screenshots/git.png" alt="suiyingcode Git integration - visual commit history and branch management" width="190" /></td>
+      <td align="center"><img src="docs/screenshots/container.png" alt="suiyingcode container settings - container image management" width="190" /></td>
+      <td align="center"><img src="docs/screenshots/models.png" alt="suiyingcode model list - multi-provider model management" width="190" /></td>
     </tr>
     <tr>
       <td align="center"><sub>Home · AI Chat</sub></td>
@@ -42,24 +41,9 @@
   </table>
 </div>
 
-## Sponsors
+## What is suiyingcode
 
-Thanks to the following sponsors for supporting the ongoing development of AiCode:
-
-| Icon | Name | About |
-| :--- | :--- | :--- |
-| <img src="https://www.rainyun.com/favicon.ico" width="24" alt="RainYun" /> | **[RainYun](https://www.rainyun.com/logins_)** | All-in-one AI model gateway and cloud provider — one API key for DeepSeek, GLM, Kimi and image/video generation models (OpenAI / Anthropic / Gemini compatible), with free trial credit for new users. |
-| <img src="https://net.arsn.cn/favicon.png" width="24" alt="FlowLoss" /> | **[FlowLoss](https://net.arsn.cn/)** | Lightweight network monitoring dashboard — traffic usage, speed tests, multi-region IP lookup and real-time latency checks. |
-
-## Advertisement
-
-| Icon | Name | About |
-| :--- | :--- | :--- |
-| <img src="https://www.qiniu.com/favicon.ico" width="24" alt="Qiniu" /> | **[Qiniu Cloud AI](https://s.qiniu.com/vUryau)** | LLM inference service with 50+ popular models; new users get 3,000,000 free tokens on sign-up (valid for 2 years). |
-
-## What is AiCode
-
-AiCode is a universal AI coding assistant that runs on Android. It ships with a ready-to-use Linux container and terminal, so you can read and write code, run commands, debug and build on your phone without a computer. It can also connect to a remote SSH server, turning your phone into a portable dev workstation.
+suiyingcode is a universal AI coding assistant that runs on Android. It ships with a ready-to-use Linux container and terminal, so you can read and write code, run commands, debug and build on your phone without a computer. It can also connect to a remote SSH server, turning your phone into a portable dev workstation.
 
 - **Low barrier to entry** — Install the app, enter your own model API key and start. No computer or complex setup required.
 - **Bring your own model** — No bundled models and no vendor lock-in; compatible with the OpenAI / Anthropic / Gemini protocols and custom endpoints.
@@ -69,11 +53,11 @@ AiCode is a universal AI coding assistant that runs on Android. It ships with a 
 
 > Requirements: Android 8.0+ (API 26), `arm64-v8a` / `x86_64`.
 
-1. **Install**: download the APK from the [latest release](https://gitea.com/suiying1120/suiyingcode/releases) or the [mirror link](https://aicode.murk.top/download) (pick `universal` if you are unsure of your device architecture).
+1. **Install**: download `suiyingcode-universal-<version>.apk` from the [latest release](https://gitea.com/suiying1120/suiyingcode/releases).
 2. **Set up a model**: open Settings → AI Vendors, add a preset or custom provider and enter your API key.
 3. **Initialize the environment**: back on the home screen, tap "More" (⋮) at the top right → "Terminal"; the first visit initializes the local container automatically. You can also switch to a remote SSH backend under Container & Images.
 
-Create a new session and start working with the AI agent. More tutorials are in the [online docs](https://aicode.murk.top) (the same content as the in-app docs).
+Create a new session and start working with the AI agent. More tutorials are in the [docs directory](https://gitea.com/suiying1120/suiyingcode/src/branch/main/docs-site/docs) (the same content as the in-app docs).
 
 ## Core Features
 
@@ -91,7 +75,7 @@ Create a new session and start working with the AI agent. More tutorials are in 
 
 - **Plugin system (preview)** — Install from a local `.zip` or the built-in store to add skills, subagents, tools, MCP servers, OpenAI-compatible providers, settings pages, sidebar pages and hooks, with unified enable/disable and uninstall.
 - **Isolated runtime** — Plugins run in container subprocesses, not in the app process, keeping them away from the core app.
-- **For developers** — A TypeScript SDK and project template are provided; see the [plugin development docs](https://aicode.murk.top/guide/plugins).
+- **For developers** — A TypeScript SDK and project template are provided; see the [plugin development docs](https://gitea.com/suiying1120/suiyingcode/tree/main/docs-site/docs/advanced/plugin).
 
 ### Dev Environment & Workflow
 
@@ -112,41 +96,33 @@ Create a new session and start working with the AI agent. More tutorials are in 
 
 | Device | File | Notes |
 | :--- | :--- | :--- |
-| **ARM64 phones (recommended)** | `aicode-arm64-<version>.apk` | `armsolo`, smallest download |
-| **Emulators / Chromebooks** | `aicode-x86_64-<version>.apk` | `x86solo`, for x86_64 devices |
-| **Universal (pick this if unsure)** | `aicode-universal-<version>.apk` | Both ABIs and both container images |
+| **ARM64 phones / x86_64 emulators / universal** | `suiyingcode-universal-<version>.apk` | Includes both `arm64-v8a` and `x86_64` ABIs and both container images |
 
-- **GitHub Releases**: [latest stable](https://gitea.com/suiying1120/suiyingcode/releases) · [all versions](https://github.com/jieapi/aicode/releases)
-- **Mirror direct link**: if GitHub is slow, the [mirror link](https://aicode.murk.top/download) downloads the latest stable `universal` APK directly; in-app update checks try the mirror first and fall back to GitHub automatically
+- **Gitea Releases**: [latest stable](https://gitea.com/suiying1120/suiyingcode/releases) · [all versions](https://gitea.com/suiying1120/suiyingcode/releases)
 - **In-app update**: tap the version row under Settings → About to check for updates; the app picks the APK matching your device ABI
+- **Build locally**: run `./gradlew :app:assembleUniversalRelease`; for smaller packages use the `armsolo` (`arm64-v8a` only) or `x86solo` (`x86_64` only) flavor
 
-> Picking the wrong ABI may leave the built-in container unable to start. When in doubt, download `universal`.
+> Release assets are `universal` by default. Picking the wrong ABI may leave the built-in container unable to start.
 
 <details>
 <summary><b>RC pre-releases (try release candidates early)</b></summary>
 <br />
 
-Before a stable release, a candidate build with an `-rc` suffix may be published and marked as Pre-release on the [Releases](https://github.com/jieapi/aicode/releases) page. An RC is tagged and built by the release pipeline, but may still receive further fixes.
+Before a stable release, a candidate build with an `-rc` suffix may be published and marked as Pre-release on the [Releases](https://gitea.com/suiying1120/suiyingcode/releases) page. An RC is tagged and built by the release pipeline, but may still receive further fixes.
 
 To try it, download the RC from the Releases page, or switch Settings → About → Update Channel to "Preview" to also receive RC builds (the default "Stable" channel filters them out).
 
 </details>
 
 <details>
-<summary><b>Beta builds (built automatically from every main commit, for testing only)</b></summary>
+<summary><b>Beta builds (separate package name, for testing only)</b></summary>
 <br />
 
 Beta builds contain features that have not been officially released yet and may be unstable; they are not recommended as your daily driver. If something breaks, please open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) with the version number and build hash.
 
 - **Installs side by side with the stable app**: the package name is `com.suiyingcode.beta`, so it never replaces the stable app, but the two keep separate data (providers, history and containers must be set up again).
-- **`universal` only**: the version looks like `x.y.z-dev.N+g<hash>` and the file name carries a 7-character short hash.
-- **Distributed via Actions**: artifacts are kept for 90 days and downloading them requires signing in to GitHub; in-app updates never deliver Beta builds, so install newer ones manually.
-
-To download one:
-1. Open [Actions → Beta Build](https://github.com/jieapi/aicode/actions/workflows/beta.yml).
-2. Open the most recent successful run (green check mark).
-3. Download `aicode-beta-<commit hash>` from the Artifacts section at the bottom of the page.
-4. Unzip it to get `aicode-universal-beta-<short hash>.apk` and install it.
+- **`universal` only**: the version looks like `x.y.z-dev.N+g<hash>`.
+- **In-app updates never deliver Beta builds**: build the `beta` variant yourself and install it manually.
 
 </details>
 
@@ -161,7 +137,7 @@ No. Install the app, configure a model under Settings → AI Vendors and initial
 </details>
 
 <details>
-<summary><b>Does AiCode bundle models or lock me into a specific provider?</b></summary>
+<summary><b>Does suiyingcode bundle models or lock me into a specific provider?</b></summary>
 <br />
 
 No. You configure your own provider, key and endpoint for any model that speaks the OpenAI, Anthropic or Gemini protocol. Presets for several popular providers are built in, and custom providers are supported.
@@ -172,7 +148,7 @@ No. You configure your own provider, key and endpoint for any model that speaks 
 <summary><b>Not sure which APK to download?</b></summary>
 <br />
 
-Most ARM64 phones should use `aicode-arm64-<version>.apk` (the smallest). If you are unsure of your device architecture, `aicode-universal-<version>.apk` is the safe choice.
+Stable releases provide `suiyingcode-universal-<version>.apk`, which works on both `arm64-v8a` and `x86_64` devices. Just download it directly.
 
 </details>
 
@@ -180,20 +156,9 @@ Most ARM64 phones should use `aicode-arm64-<version>.apk` (the smallest). If you
 
 > I've been a bit busy lately, so replies may be slow. If you run into a problem, please open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) and I'll get to them in batch — thanks for your patience and support.
 
-- **Support the project**: if AiCode helps you, a [Star](https://github.com/jieapi/aicode) is appreciated, and you can also sponsor ongoing development on **[Afdian](https://ifdian.net/a/jieapi)**.
-- **QQ group**: join the [AiCode QQ group](https://qm.qq.com/q/ByvqODJdIs) (group number: `1107110698`).
+- **Support the project**: if suiyingcode helps you, a [Star on the Gitea repository](https://gitea.com/suiying1120/suiyingcode) is appreciated.
 - **Bug reports / suggestions**: open an [Issue](https://gitea.com/suiying1120/suiyingcode/issues) with reproduction steps, device model and OS version.
-- **Contributing**: pull requests are welcome at [Pull Request](https://github.com/jieapi/aicode/pulls).
-
-## Project Activity
-
-<a href="https://www.star-history.com/?repos=jieapi%2Faicode&type=date&legend=top-left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&theme=dark&legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&legend=top-left" />
-    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=jieapi/aicode&type=date&legend=top-left" />
-  </picture>
-</a>
+- **Contributing**: pull requests are welcome at [Pull Request](https://gitea.com/suiying1120/suiyingcode/pulls).
 
 ## Acknowledgements
 
@@ -203,7 +168,7 @@ Most ARM64 phones should use `aicode-arm64-<version>.apk` (the smallest). If you
 
 ## Disclaimer
 
-AiCode is provided "as is", for learning, research and lawful software development only. Using this software for any illegal or infringing purpose is strictly prohibited, including but not limited to unauthorized access to, cracking or reverse engineering of others' software or systems, circumventing technical protection measures, stealing or leaking others' data, or distributing malicious code.
+suiyingcode is provided "as is", for learning, research and lawful software development only. Using this software for any illegal or infringing purpose is strictly prohibited, including but not limited to unauthorized access to, cracking or reverse engineering of others' software or systems, circumventing technical protection measures, stealing or leaking others' data, or distributing malicious code.
 
 You bear all risks and responsibility for your use of this software. The authors and contributors shall not be liable for any loss arising from your use of, or inability to use, this software, nor for any act you perform using it or its consequences.
 
