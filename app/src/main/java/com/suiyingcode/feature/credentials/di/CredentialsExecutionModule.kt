@@ -1,5 +1,7 @@
 package com.suiyingcode.feature.credentials.di
 
+import com.suiyingcode.core.net.GitHostCredential
+import com.suiyingcode.core.net.GitHostCredentialLookup
 import com.suiyingcode.core.net.GitHubTokenLookup
 import com.suiyingcode.feature.credentials.data.CredentialInjectSettingsRepository
 import com.suiyingcode.feature.credentials.domain.repository.CredentialRepository
@@ -36,6 +38,18 @@ class RepositoryGitHubTokenLookup @Inject constructor(
         repository.findForHost(host)?.token?.takeIf { it.isNotBlank() }
 }
 
+/** 把 App 保存的全部 Git 凭据按 core 端口暴露给网络层（更新检查按已配置平台查询 Release）。 */
+@Singleton
+class RepositoryGitHostCredentialLookup @Inject constructor(
+    private val repository: CredentialRepository
+) : GitHostCredentialLookup {
+
+    override suspend fun credentials(): List<GitHostCredential> =
+        repository.getAll().first().map {
+            GitHostCredential(host = it.host, username = it.username, token = it.token)
+        }
+}
+
 /** 把「自动注入凭证」的服务器开关按 workspace 端口暴露。 */
 @Singleton
 class RepositoryCredentialInjectSettings @Inject constructor(
@@ -58,6 +72,10 @@ object CredentialsExecutionModule {
     @Provides
     @Singleton
     fun provideGitHubTokenLookup(impl: RepositoryGitHubTokenLookup): GitHubTokenLookup = impl
+
+    @Provides
+    @Singleton
+    fun provideGitHostCredentialLookup(impl: RepositoryGitHostCredentialLookup): GitHostCredentialLookup = impl
 
     @Provides
     @Singleton

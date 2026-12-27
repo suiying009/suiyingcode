@@ -699,9 +699,9 @@
     <string name="about_license">Open Source License</string>
     <string name="about_description">Universal AI Coding Agent for Android · Linux dev environment · Local &amp; remote SSH</string>
     <string name="about_check_update">Check for updates</string>
-    <string name="about_checking_update">Querying Gitea for the latest version…</string>
+    <string name="about_checking_update">Checking for the latest version…</string>
     <string name="about_up_to_date">Already up to date</string>
-    <string name="about_up_to_date_detail">Current version v%1$s, already the latest Release on Gitea.</string>
+    <string name="about_up_to_date_detail">Current version v%1$s, already up to date.</string>
     <string name="about_new_version_found">New version available</string>
     <string name="about_download">Download</string>
     <string name="about_later">Later</string>

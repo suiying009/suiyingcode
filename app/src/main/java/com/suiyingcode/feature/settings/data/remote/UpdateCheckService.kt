@@ -3,11 +3,10 @@ package com.suiyingcode.feature.settings.data.remote
 import android.content.Context
 import android.os.Build
 import com.suiyingcode.R
-import com.suiyingcode.core.net.GiteaApi
+import com.suiyingcode.core.net.GitHostCredentialLookup
+import com.suiyingcode.core.util.FileLogger
 import com.suiyingcode.core.util.compareVersions
-import com.suiyingcode.core.util.parseVersionTag
 import com.suiyingcode.feature.settings.data.repository.UpdateChannel
-import com.google.gson.JsonParser
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,8 +19,8 @@ data class UpdateAsset(
     val url: String,
     val size: Long,
     /**
-     * GitHub API 的 `digest` 字段（形如 `sha256:...`）。较早的 release 可能没有该字段，
-     * 缺失时不阻断下载，只跳过摘要校验（签名校验才是安全锚，见 [ApkVerifier]）。
+     * Release 接口提供的 `digest` 字段（形如 `sha256:...`）。较早的 release 或部分平台
+     * （如 GitLab）可能没有该字段，缺失时不阻断下载，只跳过摘要校验（签名校验才是安全锚，见 [ApkVerifier]）。
      */
     val sha256: String?
 )
@@ -51,37 +50,27 @@ sealed interface UpdateCheckResult {
 }
 
 /**
- * 从 Gitea Releases 拉取版本信息并生成更新日志；请求经 [GiteaApi] 直连公开仓库接口。
+ * 检查更新：读取用户在 App 里配置的所有 Git 凭据，逐平台查询仓库 [REPO_NAME] 的 Release，
+ * 合并去重后取高于当前版本的 Release 生成更新日志。
+ *
+ * 平台识别与解析在 [UpdateReleaseSources]（覆盖 Gitea / Gitee / GitHub / GitLab / GitCode）；
+ * 单个平台失败不影响其它平台，只有全部失败才返回错误。未配置任何匹配平台的凭据时
+ * 回退到内置 Gitea 仓库，保证全新安装仍可检查更新。
  *
  * 稳定版通道过滤预发布（RC），最新版通道包含预发布；只统计严格高于当前版本的 release，
- * 更新日志按版本从高到低拼接（版本号 + 正文，轻量清理 markdown 标题/粗体）。
- * 结果不落盘，由调用方按需展示。
+ * 更新日志按版本从高到低拼接（版本号 + 正文，轻量清理 markdown 标题/粗体）。结果不落盘。
  */
 @Singleton
 class UpdateCheckService @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val api: GiteaApi
+    private val credentialLookup: GitHostCredentialLookup,
+    private val sources: UpdateReleaseSources
 ) {
     suspend fun checkForUpdate(currentVersion: String, channel: UpdateChannel): UpdateCheckResult =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = api.getJson("$GITEA_RELEASES_API?per_page=50")
-                val array = runCatching { JsonParser.parseString(body).asJsonArray }
-                    .getOrNull()
-                    ?: return@runCatching UpdateCheckResult.Error(context.getString(R.string.about_parse_version_failed))
-
-                val releases = array.mapNotNull { el ->
-                    val obj = el.asJsonObject
-                    val tag = obj.get("tag_name")?.asString ?: return@mapNotNull null
-                    val version = parseVersionTag(tag) ?: return@mapNotNull null
-                    ReleaseInfo(
-                        version = version,
-                        rawTag = tag,
-                        notes = obj.get("body")?.asString.orEmpty(),
-                        prerelease = obj.get("prerelease")?.asBoolean ?: false,
-                        assets = parseAssets(obj)
-                    )
-                }
+                val releases = fetchReleases()
+                    ?: return@runCatching UpdateCheckResult.Error(context.getString(R.string.about_network_error))
 
                 val updates = releases
                     .filter { if (channel == UpdateChannel.STABLE) !it.prerelease else true }
@@ -104,6 +93,33 @@ class UpdateCheckService @Inject constructor(
                 UpdateCheckResult.Error(e.message ?: context.getString(R.string.about_network_error))
             }
         }
+
+    /** 拉取并合并所有已配置平台的 Release；全部失败返回 null。 */
+    private suspend fun fetchReleases(): List<ReleaseInfo>? {
+        val credentials = credentialLookup.credentials()
+            .filter { sources.sourceFor(it.host) != null }
+            .sortedBy { sources.preferenceOf(it.host) }
+        if (credentials.isEmpty()) {
+            val source = sources.sourceFor(DEFAULT_HOST) ?: return null
+            return runCatching { source.fetchReleases(DEFAULT_OWNER, REPO_NAME, null) }.getOrNull()
+        }
+
+        val perPlatform = mutableListOf<List<ReleaseInfo>>()
+        var anySuccess = false
+        for (credential in credentials) {
+            val source = sources.sourceFor(credential.host) ?: continue
+            val releases = runCatching {
+                source.fetchReleases(credential.username, REPO_NAME, credential.token)
+            }.onFailure { e ->
+                FileLogger.w(TAG, "查询 ${credential.host} 的 Release 失败: ${e.message}")
+            }.getOrNull()
+            if (releases != null) {
+                perPlatform += releases
+                anySuccess = true
+            }
+        }
+        return if (anySuccess) mergeReleases(perPlatform) else null
+    }
 
     private fun toVersionUpdate(release: ReleaseInfo): VersionUpdate {
         val notes = release.notes.trim()
@@ -131,34 +147,11 @@ class UpdateCheckService @Inject constructor(
         }
         .joinToString("\n")
 
-    private data class ReleaseInfo(
-        val version: String,
-        val rawTag: String,
-        val notes: String,
-        val prerelease: Boolean,
-        val assets: List<UpdateAsset>
-    )
-
-    /** 解析 Release 的资产列表；`digest` 只认 sha256，其它算法（或缺失）一律置 null。 */
-    private fun parseAssets(obj: com.google.gson.JsonObject): List<UpdateAsset> =
-        obj.getAsJsonArray("assets")?.mapNotNull { el ->
-            val asset = runCatching { el.asJsonObject }.getOrNull() ?: return@mapNotNull null
-            val name = asset.get("name")?.asString ?: return@mapNotNull null
-            val url = asset.get("browser_download_url")?.asString ?: return@mapNotNull null
-            UpdateAsset(
-                name = name,
-                url = url,
-                size = asset.get("size")?.asLong ?: 0L,
-                sha256 = asset.get("digest")?.asString
-                    ?.takeIf { it.startsWith(SHA256_PREFIX, ignoreCase = true) }
-                    ?.substring(SHA256_PREFIX.length)
-                    ?.takeIf { it.isNotBlank() }
-            )
-        } ?: emptyList()
-
     private companion object {
-        const val GITEA_RELEASES_API = "https://gitea.com/api/v1/repos/suiying1120/suiyingcode/releases"
-        const val SHA256_PREFIX = "sha256:"
+        const val TAG = "UpdateCheckService"
+        const val REPO_NAME = "suiyingcode"
+        const val DEFAULT_HOST = "gitea.com"
+        const val DEFAULT_OWNER = "suiying1120"
     }
 }
 
